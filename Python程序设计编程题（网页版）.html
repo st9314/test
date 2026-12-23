@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Python 程序设计 · 编程题（第 3—9 讲）</title>
+<style>
+:root{
+  --bg:#f2f5f9; --panel:#ffffff; --panel2:#f8fafc; --ink:#1f2937; --soft:#475569;
+  --muted:#7c8899; --line:#e3e9f1; --line2:#eef2f7;
+  --brand:#173458; --brand2:#24507e; --accent:#b2341c;
+  --ok:#0f7a3d; --okbg:#eaf7ef; --bad:#b33234; --badbg:#fdeeee;
+  --warn:#96601a; --warnbg:#fdf6e8; --chip:#eaf0f8; --chipink:#24507e;
+  --shadow:0 10px 30px rgba(23,52,88,.08), 0 2px 6px rgba(23,52,88,.06);
+  --codebg:#f6f8fb; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1722; --panel:#16202e; --panel2:#1b2634; --ink:#e6ecf4; --soft:#b9c6d6;
+    --muted:#8b9bad; --line:#25313f; --line2:#1f2a37;
+    --brand:#8fb6e8; --brand2:#a9c8ee; --accent:#ff8a70;
+    --ok:#4ecb86; --okbg:#12301f; --bad:#ff8183; --badbg:#331a1c;
+    --warn:#f0b355; --warnbg:#332614; --chip:#1d2b3d; --chipink:#a9c8ee;
+    --shadow:0 12px 34px rgba(0,0,0,.45); --codebg:#101a26;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+code,.mono{font-family:Consolas,"Cascadia Mono",Menlo,monospace}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  border-bottom:1px solid var(--line);
+}
+.top .inner{max-width:1060px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand i{width:9px;height:18px;border-radius:3px;background:var(--brand);display:inline-block}
+.brand small{font-weight:500;color:var(--muted);letter-spacing:0}
+.top .sp{flex:1}
+.timer{
+  font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;
+  padding:5px 11px;border-radius:9px;background:var(--chip);color:var(--chipink);
+  border:1px solid transparent;white-space:nowrap
+}
+.timer.low{background:var(--badbg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.timer.paused{opacity:.6}
+.btn{
+  border:1px solid var(--line);background:var(--panel);border-radius:10px;
+  padding:7px 13px;font-size:14px;transition:.15s;white-space:nowrap
+}
+.btn:hover{border-color:var(--brand2);color:var(--brand2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-color-scheme: dark){.btn.primary{color:#0d1420}}
+
+/* ---------- hero / home ---------- */
+.hero{padding:26px 0 8px}
+.hero h1{margin:6px 0 6px;font-size:30px;letter-spacing:-.4px}
+.hero .sub{color:var(--soft);font-size:15px}
+.hero .rule{height:3px;width:64px;background:var(--accent);border-radius:2px;margin:14px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12.5px}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:24px}}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.mode{
+  text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;display:flex;flex-direction:column;gap:4px;transition:.15s;box-shadow:var(--shadow)
+}
+.mode:hover{transform:translateY(-1px);border-color:var(--brand2)}
+.mode b{font-size:16px}
+.mode span{color:var(--muted);font-size:13px}
+.mode .tag{font-size:12px;color:var(--chipink);background:var(--chip);border-radius:99px;padding:1px 9px;align-self:flex-start;margin-top:6px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.panel h3:before{content:"";width:3px;height:15px;border-radius:2px;background:var(--brand2)}
+.hint{color:var(--muted);font-size:13px;line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{
+  border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:5px 12px;
+  font-size:13px;transition:.15s
+}
+.chip:hover{border-color:var(--brand2)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){.chip.on{color:#0d1420}}
+.chip em{font-style:normal;opacity:.72;margin-left:4px;font-size:12px}
+.rowline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+
+/* ---------- session ---------- */
+.session{display:grid;grid-template-columns:1fr 232px;gap:16px;align-items:start;margin-top:16px}
+@media (max-width:860px){.session{grid-template-columns:1fr}.card-nav{order:2}}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--chip);color:var(--chipink)}
+.badge.t-single{background:#e7eef8;color:#1f4f86}
+.badge.t-judge{background:#efeaf9;color:#5b34a8}
+.badge.t-fill{background:#e4f2f3;color:#0d5c63}
+.badge.t-read{background:#fbeee2;color:#8a4a08}
+.badge.t-code{background:#e6f4ea;color:#106c3a}
+@media (prefers-color-scheme: dark){
+  .badge.t-single{background:#1b2c42;color:#9dc2ee}
+  .badge.t-judge{background:#2a2240;color:#c0a9f2}
+  .badge.t-fill{background:#123033;color:#8fd6d8}
+  .badge.t-read{background:#33240f;color:#eab071}
+  .badge.t-code{background:#12301f;color:#79d3a1}
+}
+.topic{font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:2px 8px}
+.qno{font-weight:700;color:var(--brand2);font-size:14px}
+.stem{font-size:15.5px;line-height:1.85}
+.stem p{margin:0 0 8px}
+.stem pre{
+  background:var(--codebg);border:1px solid var(--line2);border-left:3px solid #cfdaea;
+  border-radius:10px;padding:11px 13px;overflow:auto;font-size:13px;line-height:1.62;margin:10px 0
+}
+.stem code.inl{
+  background:var(--codebg);border:1px solid var(--line2);border-radius:5px;
+  padding:.5px 4px;font-size:.92em;color:var(--accent)
+}
+.stem b{color:var(--ink)}
+.stem .red{color:var(--accent);font-weight:700}
+.stem .hl{background:#fdeaa8;color:#7a4a00;border-radius:3px;padding:0 2px}
+@media (prefers-color-scheme: dark){.stem .hl{background:#4a3a12;color:#ffdf9b}}
+.tok-kw{color:#0000b2;font-weight:700}
+.tok-str{color:#a31515}
+.tok-com{color:#0a7a0a}
+.tok-num{color:#0966a0}
+@media (prefers-color-scheme: dark){
+  .tok-kw{color:#9db4ff}.tok-str{color:#ff9b8f}.tok-com{color:#6cc06c}.tok-num{color:#7fc4f0}
+}
+.blankinput{
+  border:0;border-bottom:1.6px solid var(--brand2);background:transparent;
+  min-width:110px;padding:0 4px 1px;font-size:15px;font-family:inherit;text-align:center
+}
+.blankinput:focus{outline:none;border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+
+.opts{display:grid;gap:9px;margin-top:14px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+  transition:.12s;line-height:1.6
+}
+.opt:hover{border-color:var(--brand2);background:var(--panel2)}
+.opt .key{
+  flex:0 0 24px;height:24px;border-radius:7px;background:var(--chip);color:var(--chipink);
+  font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px
+}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--panel))}
+.opt.sel .key{background:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){.opt.sel .key{color:#0d1420}}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .key{background:var(--bad);color:#fff}
+.judge{display:flex;gap:12px;margin-top:14px}
+.judge .opt{justify-content:center;font-size:16px;font-weight:600}
+
+.dots{display:flex;gap:8px;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--brand)}
+
+.foot{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.foot .sp{flex:1}
+.footer-tip{color:var(--muted);font-size:12.5px}
+
+textarea.answer{
+  width:100%;min-height:96px;border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  background:var(--panel);resize:vertical;font-family:Consolas,Menlo,monospace;font-size:13.5px;
+  line-height:1.6;margin-top:12px
+}
+textarea.code{min-height:150px}
+textarea.answer:focus{outline:2px solid color-mix(in srgb,var(--brand) 35%,transparent);border-color:var(--brand2)}
+
+.feedback{margin-top:16px;border-radius:12px;padding:13px 15px;border:1px solid var(--line);background:var(--panel2)}
+.feedback.ok{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:var(--okbg)}
+.feedback.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:var(--badbg)}
+.feedback .ft{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.feedback .ft.ok{color:var(--ok)} .feedback .ft.bad{color:var(--bad)}
+.feedback .ans{margin:6px 0}
+.feedback .ans b{color:var(--brand2)}
+.feedback pre{
+  background:var(--codebg);border:1px solid var(--line2);border-radius:9px;padding:10px 12px;
+  overflow:auto;font-size:12.8px;line-height:1.6;margin:8px 0;white-space:pre-wrap
+}
+.muted{color:var(--muted)}
+.small{font-size:12.8px}
+
+/* ---------- question navigator ---------- */
+.card-nav{position:sticky;top:64px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
+.card-nav h4{margin:0 0 9px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.4px}
+.navgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.navgrid button{
+  aspect-ratio:1/1;border-radius:8px;border:1px solid var(--line);background:var(--panel2);
+  font-size:12.5px;display:grid;place-items:center;padding:0
+}
+.navgrid button.cur{outline:2px solid var(--brand);outline-offset:1px;font-weight:700}
+.navgrid button.done{background:color-mix(in srgb,var(--brand) 14%,var(--panel));border-color:color-mix(in srgb,var(--brand) 30%,transparent);color:var(--brand2);font-weight:600}
+.navgrid button.ok{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);font-weight:600}
+.navgrid button.no{background:var(--badbg);border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad);font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:middle}
+
+/* ---------- result ---------- */
+.score{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.score .big{font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.score .big small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}
+.score .meta{color:var(--muted);font-size:13.5px;line-height:1.6;padding-bottom:4px}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#3d7ab8)}
+table.stat{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+table.stat th,table.stat td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:left}
+table.stat th{color:var(--muted);font-weight:600;font-size:12.5px}
+table.stat td.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.no{background:var(--badbg);color:var(--bad)}
+.pill.na{background:var(--warnbg);color:var(--warn)}
+.wronglist{display:grid;gap:8px;margin-top:10px}
+.wrongrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2)}
+.wrongrow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.wrongrow button{flex:0 0 auto}
+
+.selfgrade{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.selfgrade button{font-size:13px;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel)}
+.selfgrade button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){.selfgrade button.on{color:#0d1420}}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
+  background:var(--brand);color:#fff;padding:9px 16px;border-radius:99px;font-size:13.5px;
+  pointer-events:none;transition:.22s;z-index:99
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+details.ref{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:0 12px}
+details.ref summary{cursor:pointer;padding:9px 0;font-size:13.5px;color:var(--brand2);font-weight:600}
+details.ref[open]{padding-bottom:10px}
+
+@media print{
+  .top,.card-nav,.foot,.mode,.btn,.toast,details.ref summary{display:none!important}
+  body{background:#fff}
+  .panel,.mode{box-shadow:none}
+  .session{grid-template-columns:1fr}
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:640px){
+  .top .inner{gap:8px;padding:8px 12px}
+  .brand{font-size:14px;min-width:0;flex:1 1 auto;overflow:hidden}
+  .brand i{flex:0 0 auto}
+  .brand span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brand small{display:none}
+  .timer{font-size:13px;padding:4px 8px}
+  #btnHome{padding:5px 9px;font-size:13px}
+  .wrap{padding:0 12px 56px}
+  .hero{padding:18px 0 4px}
+  .hero h1{font-size:22px}
+  .hero .sub{font-size:13.5px}
+  .kpis{gap:8px;margin:14px 0 4px}
+  .kpi{padding:11px 12px}
+  .kpi b{font-size:20px}
+  .kpi span{font-size:11.5px}
+  .mode{padding:13px 14px}
+  .panel{padding:13px 14px}
+  .stem{font-size:15px}
+  .stem pre{font-size:12.4px}
+  .opt{padding:10px 11px}
+  .navgrid{grid-template-columns:repeat(8,1fr);gap:5px}
+  .card-nav{position:static}
+  .foot .footer-tip{display:none}
+  .score .big{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="inner">
+    <div class="brand"><i></i><span>Python 程序设计 · 编程题<small>　第 3—9 讲</small></span></div>
+    <div class="sp"></div>
+    <div id="timer" class="timer" hidden>00:00</div>
+    <button class="btn ghost" id="btnHome" data-act="home" hidden>返回首页</button>
+  </div>
+</div>
+<div class="wrap"><div id="app"></div></div>
+<div id="toast" class="toast"></div>
+<script id="quiz-data" type="application/json">{"meta":{"title":"Python 程序设计 · 刷题（第 3—9 讲）","count":113,"weight":{"single":2,"judge":1,"fill":2,"read":4,"code":10},"built":"python-review/build_web.py","codeOnly":true},"topics":[{"name":"凯撒加密","n":2},{"name":"列表统计","n":2},{"name":"素数判断","n":2},{"name":"补码位模式","n":2},{"name":"ASCII编码","n":1},{"name":"RGB与十六进制","n":1},{"name":"三数排序","n":1},{"name":"三角形判定","n":1},{"name":"中位数","n":1},{"name":"乘法表","n":1},{"name":"二维表列和","n":1},{"name":"二进制位计数","n":1},{"name":"二进制加法","n":1},{"name":"二进制转十六进制","n":1},{"name":"二进制转十进制","n":1},{"name":"任意进制转十进制","n":1},{"name":"众数","n":1},{"name":"八进制转十六进制","n":1},{"name":"凯撒解密","n":1},{"name":"函数作参数","n":1},{"name":"函数分解","n":1},{"name":"分段计价","n":1},{"name":"切分合并","n":1},{"name":"列表切片","n":1},{"name":"列表去重","n":1},{"name":"列表合并","n":1},{"name":"列表计数","n":1},{"name":"区间统计","n":1},{"name":"十进制转二进制","n":1},{"name":"十进制转任意进制","n":1},{"name":"单峰数组","n":1},{"name":"单词切分","n":1},{"name":"回文判断","n":1},{"name":"图形输出","n":1},{"name":"均值邻近","n":1},{"name":"坐标象限","n":1},{"name":"复利计算","n":1},{"name":"多关键字排序","n":1},{"name":"多条件判断","n":1},{"name":"大小写转换","n":1},{"name":"奇偶分栏","n":1},{"name":"字母三角形","n":1},{"name":"字母统计","n":1},{"name":"字符串去重","n":1},{"name":"字符串回文","n":1},{"name":"字符串校验","n":1},{"name":"字符串遍历","n":1},{"name":"字符计数","n":1},{"name":"密码强度","n":1},{"name":"密码校验","n":1},{"name":"对角线求和","n":1},{"name":"小数转二进制","n":1},{"name":"峰值个数","n":1},{"name":"嵌套循环图形","n":1},{"name":"嵌套循环表格","n":1},{"name":"异或加密","n":1},{"name":"循环嵌套","n":1},{"name":"循环控制","n":1},{"name":"循环改函数","n":1},{"name":"循环查找","n":1},{"name":"循环累加","n":1},{"name":"循环统计","n":1},{"name":"循环计数","n":1},{"name":"循环迭代","n":1},{"name":"快递计费","n":1},{"name":"成绩分段","n":1},{"name":"折纸迭代","n":1},{"name":"括号配对","n":1},{"name":"推导式求和","n":1},{"name":"数列求和","n":1},{"name":"数字提取","n":1},{"name":"数字金字塔","n":1},{"name":"整数反转","n":1},{"name":"整数拆分","n":1},{"name":"方程求根","n":1},{"name":"旋转数组","n":1},{"name":"日期合法性","n":1},{"name":"最大公约数","n":1},{"name":"杨辉三角","n":1},{"name":"极差方差","n":1},{"name":"校验位","n":1},{"name":"棋盘格","n":1},{"name":"次大值","n":1},{"name":"正负与奇偶","n":1},{"name":"正负统计","n":1},{"name":"滑动窗口","n":1},{"name":"相邻差最大值","n":1},{"name":"矩阵打印","n":1},{"name":"矩阵转置","n":1},{"name":"矩阵鞍点","n":1},{"name":"稀疏行统计","n":1},{"name":"空心图形","n":1},{"name":"累乘","n":1},{"name":"综合应用","n":1},{"name":"表格输出","n":1},{"name":"运算符分支","n":1},{"name":"连续字符统计","n":1},{"name":"迭代逼近","n":1},{"name":"逐位拆数","n":1},{"name":"递归与迭代","n":1},{"name":"递归公约数","n":1},{"name":"递归反转","n":1},{"name":"递归快速幂","n":1},{"name":"递归数字和","n":1},{"name":"递归斐波那契","n":1},{"name":"递归汉诺塔","n":1},{"name":"递归阶乘","n":1},{"name":"阿克曼函数","n":1},{"name":"默认参数","n":1}],"groups":[{"name":"分支与条件","n":11},{"name":"循环","n":21},{"name":"图形与表格","n":10},{"name":"列表与推导式","n":25},{"name":"字符串","n":12},{"name":"函数与递归","n":13},{"name":"进制与存储","n":12},{"name":"原码补码与浮点","n":2},{"name":"字符编码与凯撒","n":7}],"questions":[{"id":"c1","t":"code","topic":"成绩分段","group":"分支与条件","stem":"输入一个百分制整数成绩（0~100），按下列规则输出等级：低于 60 为 E，60~69 为 D，70~79 为 C，80~89 为 B，90 及以上为 A。","explain":"`elif` 条件全部写成上界并自上而下判断，命中一个分支就跳出；输入 85 时 `score < 80` 为假、`score < 90` 为真，输出 B。","code":"","answer_code":"score = int(input())\nif score < 60:\n    grade = 'E'\nelif score < 70:\n    grade = 'D'\nelif score < 80:\n    grade = 'C'\nelif score < 90:\n    grade = 'B'\nelse:\n    grade = 'A'\nprint(grade)","sample_in":"85\n","sample_out":"B\n","needs_plot":false},{"id":"c2","t":"code","topic":"循环累加","group":"循环","stem":"输入一个正整数 n，输出 1+2+…+n 的和。","explain":"累加器 `s` 必须在循环外初始化为 0；循环体把 1~n 逐个加入 `s`，`i` 每轮加 1 保证循环结束。","code":"","answer_code":"n = int(input())\ns = 0\ni = 1\nwhile i <= n:\n    s = s + i\n    i = i + 1\nprint(s)","sample_in":"100\n","sample_out":"5050\n","needs_plot":false},{"id":"c3","t":"code","topic":"循环控制","group":"循环","stem":"不断输入整数（每行一个），直到输入 0 为止（0 不参与处理）：遇到负数跳过，遇到正数累加，最后输出累加和。","explain":"`while True` 配合 `break` 结束输入；负数用 `continue` 跳过，不加入 `s`，所以结果为 5+8=13。","code":"","answer_code":"s = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    if x < 0:\n        continue\n    s = s + x\nprint(s)","sample_in":"5\n-3\n8\n0\n","sample_out":"13\n","needs_plot":false},{"id":"c4","t":"code","topic":"折纸迭代","group":"循环","stem":"一张纸厚 0.1 毫米，可无限对折，每折一次厚度翻倍。问折多少次厚度超过 8848.86 米？输出折叠次数和最终厚度，两个数之间用一个空格隔开，厚度用 `round(h, 2)` 保留 2 位小数。","explain":"厚度先换算成米，0.1 毫米 = 0.0001 米；每折一次乘 2，循环结束时 `n` 就是首次超过珠峰高度的折叠次数。","code":"","answer_code":"h = 0.1 / 1000\nn = 0\nwhile h <= 8848.86:\n    h = h * 2\n    n = n + 1\nprint(n, round(h, 2))","sample_in":"","sample_out":"27 13421.77\n","needs_plot":false},{"id":"c5","t":"code","topic":"累乘","group":"循环","stem":"输入一个正整数 n，输出 n!（即 1×2×…×n）的值，约定 n ≥ 1。","explain":"累乘的初值必须是 1（写成 0 则结果恒为 0）；每轮把 `i` 乘进 `s`，`i` 递增到 n。","code":"","answer_code":"n = int(input())\ns = 1\ni = 1\nwhile i <= n:\n    s = s * i\n    i = i + 1\nprint(s)","sample_in":"10\n","sample_out":"3628800\n","needs_plot":false},{"id":"c6","t":"code","topic":"素数判断","group":"循环","stem":"输入一个大于 1 的整数 n，判断它是否为素数：是素数输出 yes，否则输出 no。","explain":"用 2~n-1 逐个试除，发现因子就置 `ok = False` 并 `break`，循环结束后按 `ok` 输出；n=17 没有因子，输出 yes。","code":"","answer_code":"n = int(input())\nok = True\nd = 2\nwhile d < n:\n    if n % d == 0:\n        ok = False\n        break\n    d = d + 1\nif ok:\n    print('yes')\nelse:\n    print('no')","sample_in":"17\n","sample_out":"yes\n","needs_plot":false},{"id":"c7","t":"code","topic":"最大公约数","group":"循环","stem":"输入两个正整数 a 和 b（各占一行），输出它们的最大公约数。","explain":"辗转相除法：每轮把 `a % b` 的余数交给 `b`，原 `b` 交给 `a`，直到 `b` 为 0，此时 `a` 就是最大公约数。","code":"","answer_code":"a = int(input())\nb = int(input())\nwhile b != 0:\n    t = a % b\n    a = b\n    b = t\nprint(a)","sample_in":"24\n36\n","sample_out":"12\n","needs_plot":false},{"id":"c8","t":"code","topic":"数列求和","group":"循环","stem":"斐波那契数列的前两项都是 1，从第 3 项起每一项等于前两项之和。输入正整数 n，输出该数列前 n 项之和。","explain":"`a` 始终是当前项，`s` 累加前 n 项；每轮先用 `t` 保存 `a+b`，再把 `a`、`b` 同时后移一项。","code":"","answer_code":"n = int(input())\na = 1\nb = 1\ns = 0\ni = 1\nwhile i <= n:\n    s = s + a\n    t = a + b\n    a = b\n    b = t\n    i = i + 1\nprint(s)","sample_in":"10\n","sample_out":"143\n","needs_plot":false},{"id":"c9","t":"code","topic":"列表统计","group":"列表与推导式","stem":"第一行输入若干个整数（用空格分隔，至少 1 个），输出其中的最大值、最小值与平均值，三者之间用一个空格隔开，平均值保留 2 位小数。","explain":"用推导式把一行输入按空格切开并转成整数列表，再交给 `max`、`min`、`sum` 一次算出结果；平均值是 `sum(nums)/len(nums)`，用 `%.2f` 保留 2 位小数。","code":"","answer_code":"nums = [int(x) for x in input().split()]\nprint(max(nums), min(nums), '%.2f' % (sum(nums) / len(nums)))\n","sample_in":"12 7 25 3 18\n","sample_out":"25 3 13.00\n","needs_plot":false},{"id":"c10","t":"code","topic":"列表计数","group":"列表与推导式","stem":"第一行输入若干个整数（用空格分隔），第二行输入一个整数 x。输出 x 在列表中出现的次数与它第一次出现的下标（下标从 0 开始、用空格隔开）；若 x 不存在，则输出 `0 -1`。","explain":"`count` 数出现次数、`index` 求首次出现的下标；`index` 找不到会抛 `ValueError`，所以先用 `x in L` 判断，不存在时按要求输出 `0 -1`。","code":"","answer_code":"L = [int(x) for x in input().split()]\nx = int(input())\nif x in L:\n    print(L.count(x), L.index(x))\nelse:\n    print(0, -1)\n","sample_in":"5 8 3 8 8 2\n8\n","sample_out":"3 1\n","needs_plot":false},{"id":"c11","t":"code","topic":"列表去重","group":"列表与推导式","stem":"输入一行整数（用空格分隔），删去重复出现的元素，按它们第一次出现的先后顺序输出，元素之间用一个空格隔开。","explain":"用新列表 `res` 保存结果，只有当 `x not in res` 时才追加，这样既去掉重复又保留了第一次出现的顺序；最后用 `join` 把整数转成串输出。","code":"","answer_code":"nums = [int(x) for x in input().split()]\nres = []\nfor x in nums:\n    if x not in res:\n        res.append(x)\nprint(' '.join(str(x) for x in res))\n","sample_in":"1 2 2 3 1 4 3\n","sample_out":"1 2 3 4\n","needs_plot":false},{"id":"c12","t":"code","topic":"嵌套循环图形","group":"循环","stem":"输入一个正整数 n，输出 n 行星号金字塔：第 i 行先输出 n-i 个空格，再输出 2i-1 个星号。","explain":"空格数和星号数都由行号 i 算出：空格 n-i 个、星号 2i-1 个。两个内层循环都用 `end=''` 才排在同一行，最后空的 `print()` 负责换行。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    for k in range(n - i):\n        print(' ', end='')\n    for j in range(2 * i - 1):\n        print('*', end='')\n    print()\n","sample_in":"3\n","sample_out":"  *\n ***\n*****\n","needs_plot":false},{"id":"c13","t":"code","topic":"嵌套循环表格","group":"循环","stem":"输入一个正整数 n（1 ≤ n ≤ 9），输出 n 行乘法表：第 i 行输出 `1*i=…` 到 `i*i=…`，每项之间用一个制表符隔开，行末换行。","explain":"外层 i 管行，内层 j 只走到 i，所以第 i 行正好 i 项；`end='\\t'` 让同一行用制表符隔开接着打，行末的空 `print()` 换行。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        print('%d*%d=%d' % (j, i, j * i), end='\\t')\n    print()\n","sample_in":"3\n","sample_out":"1*1=1\t\n1*2=2\t2*2=4\t\n1*3=3\t2*3=6\t3*3=9\t\n","needs_plot":false},{"id":"c14","t":"code","topic":"推导式求和","group":"列表与推导式","stem":"输入一个正整数 n，用列表推导式生成 1~n 中所有能被 3 或 5 整除的整数，输出这些数的和。","explain":"`if` 写在 `for` 后面起筛选作用，只留下 3 的倍数或 5 的倍数：3、5、6、9、10；`sum` 一步求和得 33。","code":"","answer_code":"n = int(input())\nL = [x for x in range(1, n + 1) if x % 3 == 0 or x % 5 == 0]\nprint(sum(L))\n","sample_in":"10\n","sample_out":"33\n","needs_plot":false},{"id":"c15","t":"code","topic":"字符串回文","group":"字符串","stem":"输入一个不含空格的字符串，判断它是不是回文（正着读和倒着读相同）。是回文输出 `Yes`，否则输出 `No`。","explain":"切片 `s[::-1]` 把整串反转，反转后的串与原串相同就是回文；用条件表达式一行即可输出 `Yes` 或 `No`。","code":"","answer_code":"s = input()\nprint('Yes' if s == s[::-1] else 'No')\n","sample_in":"level\n","sample_out":"Yes\n","needs_plot":false},{"id":"c16","t":"code","topic":"字符串校验","group":"字符串","stem":"某校学号共 12 位，规则是：以 `2025` 或 `2520` 开头；第 5~8 位是 `5000` 或 `1117` 之一；其余字符只能是数字。输入一个学号，按上述顺序检查并输出第一条不满足规则的提示，依次为 `不是 12 位`、`未以 2025、2520 开头`、`第 5~8 位不正确`、`X 不是数字`（X 是第一个非数字字符）；全部满足则输出 `检查完成`。","explain":"检查顺序是“位数 → 前缀 → 指定位 → 逐字符”，一条不满足就结束，比多层嵌套更清楚；第 5~8 位对应下标 4~7，所以切片写 `s[4:8]`（右端取不到）；最后用循环揪出第一个不在 `'0123456789'` 里的字符。","code":"","answer_code":"s = input()\nif len(s) != 12:\n    print('不是 12 位')\nelif not (s.startswith('2025') or s.startswith('2520')):\n    print('未以 2025、2520 开头')\nelif s[4:8] not in ['5000', '1117']:\n    print('第 5~8 位不正确')\nelse:\n    bad = ''\n    for x in s:\n        if x not in '0123456789':\n            bad = x\n            break\n    if bad:\n        print(bad, '不是数字')\n    else:\n        print('检查完成')\n","sample_in":"202550001234\n","sample_out":"检查完成\n","needs_plot":false},{"id":"c17","t":"code","topic":"方程求根","group":"函数与递归","stem":"输入三个整数 a、b、c（约定 a≠0，三个数用空格分隔），编写函数 `solve(a, b, c)` 返回方程 ax²+bx+c=0 的两个实根；若判别式小于 0，返回 `(None, None)`。输出格式为 `x1=..., x2=...`，每个根保留两位小数；无实根时输出“无实根”。","explain":"先算判别式 `d = b*b - 4*a*c`，小于 0 时返回 `(None, None)`；否则开方后按求根公式返回两个根。用 `%.2f` 把浮点结果固定成两位小数，`sample_out` 稳定可复现。","code":"","answer_code":"import math\n\ndef solve(a, b, c):\n    d = b * b - 4 * a * c\n    if d < 0:\n        return None, None\n    r = math.sqrt(d)\n    return (-b + r) / (2 * a), (-b - r) / (2 * a)\n\na, b, c = map(int, input().split())\nx1, x2 = solve(a, b, c)\nif x1 is None:\n    print('无实根')\nelse:\n    print('x1=%.2f, x2=%.2f' % (x1, x2))","sample_in":"1 -5 6\n","sample_out":"x1=3.00, x2=2.00\n","needs_plot":false},{"id":"c18","t":"code","topic":"列表统计","group":"列表与推导式","stem":"输入一行若干个整数（至少一个，用空格分隔），编写函数 `stats(L)` 返回最大值、最小值与平均值三个值，按 `max=..., min=..., avg=...` 的格式输出：最大值、最小值按整数显示，平均值保留两位小数。","explain":"`max`、`min`、`sum/len` 分别得到最大值、最小值和平均值，`return` 用逗号并列后由调用处拆包；`%d` 输出整数，`%.2f` 输出两位小数。","code":"","answer_code":"def stats(L):\n    return max(L), min(L), sum(L) / len(L)\n\nnums = list(map(int, input().split()))\nmx, mn, avg = stats(nums)\nprint('max=%d, min=%d, avg=%.2f' % (mx, mn, avg))","sample_in":"3 1 4 1 5\n","sample_out":"max=5, min=1, avg=2.80\n","needs_plot":false},{"id":"c19","t":"code","topic":"递归阶乘","group":"函数与递归","stem":"输入一个正整数 n（约定 n ≥ 1），用递归函数 `fact(n)` 计算 n! 并输出。","explain":"递归的出口是 `n == 1` 时返回 1，递推式是 `n * fact(n - 1)`；每层把规模减 1，最终一定能碰到出口，再逐层把结果乘回去。","code":"","answer_code":"def fact(n):\n    if n == 1:\n        return 1\n    return n * fact(n - 1)\n\nn = int(input())\nprint(fact(n))","sample_in":"5\n","sample_out":"120\n","needs_plot":false},{"id":"c20","t":"code","topic":"递归斐波那契","group":"函数与递归","stem":"输入一个正整数 n（约定 n ≥ 1），用递归函数 `fib(n)` 求斐波那契数列第 n 项（规定第 1、2 项都是 1），输出前 n 项，数字之间用一个空格分隔，行末不要有多余空格。","explain":"`fib` 的出口是 `n <= 2` 时返回 1，否则返回前两项之和；`join` 把每个 `fib(i)` 转成字符串后用空格连接，这样行末不会多出空格。","code":"","answer_code":"def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nn = int(input())\nprint(' '.join(str(fib(i)) for i in range(1, n + 1)))","sample_in":"8\n","sample_out":"1 1 2 3 5 8 13 21\n","needs_plot":false},{"id":"c21","t":"code","topic":"递归与迭代","group":"循环","stem":"输入一个正整数 n，分别用递归函数 `addRec(n)` 和迭代函数 `addIter(n)` 计算 1+2+…+n，按 `rec = ...` 和 `iter = ...` 两行输出。","explain":"递归版满足 `addRec(n) = n + addRec(n-1)`，出口是 `n == 1`；迭代版用循环累加。两者结果相同，但递归每层都占用调用栈，n 很大时不如迭代稳妥。","code":"","answer_code":"def addRec(n):\n    if n == 1:\n        return 1\n    return n + addRec(n - 1)\n\ndef addIter(n):\n    s = 0\n    for i in range(1, n + 1):\n        s = s + i\n    return s\n\nn = int(input())\nprint('rec =', addRec(n))\nprint('iter =', addIter(n))","sample_in":"100\n","sample_out":"rec = 5050\niter = 5050\n","needs_plot":false},{"id":"c22","t":"code","topic":"素数判断","group":"循环","stem":"输入一个正整数 n（约定 n ≥ 2），编写函数 `isPrime(k)` 判断 k 是否为素数，输出 1~n 中所有素数，每行一个。","explain":"`isPrime` 先排除小于 2 的数，再用 2~`int(k**0.5)` 试除；发现因子就立即 `return False`，循环结束仍未找到因子则是素数。外层循环复用该函数逐个判断。","code":"","answer_code":"def isPrime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nn = int(input())\nfor k in range(2, n + 1):\n    if isPrime(k):\n        print(k)","sample_in":"20\n","sample_out":"2\n3\n5\n7\n11\n13\n17\n19\n","needs_plot":false},{"id":"c23","t":"code","topic":"循环改函数","group":"循环","stem":"原来在主程序里用 `s = 0` 和 `for i in range(1, n + 1): s = s + 1 / i` 直接求调和级数 1+1/2+…+1/n，请把这段循环改写成函数 `harmonic(n)`，由函数返回累加和；输入正整数 n，调用函数并输出结果（保留两位小数）。","explain":"把循环搬进函数：`s` 做累加器，`i` 从 1 到 n 每次把 `1/i` 加进 `s`，最后 `return s`。主程序只负责读入和按 `%.2f` 输出，计算与输入输出分离，函数就能反复使用。","code":"","answer_code":"def harmonic(n):\n    s = 0\n    for i in range(1, n + 1):\n        s = s + 1 / i\n    return s\n\nn = int(input())\nprint('%.2f' % harmonic(n))","sample_in":"5\n","sample_out":"2.28\n","needs_plot":false},{"id":"c24","t":"code","topic":"二进制转十进制","group":"进制与存储","stem":"输入一个只含 0、1 的二进制正整数串 `s`（不带 `0b` 前缀），输出它对应的十进制值。不得使用 `int(s, 2)`。","explain":"从左到右扫描字符串，遇到 '1' 就加上当前位的位权 2^(len−1−i)，累加结果就是十进制值。","code":"","answer_code":"s = input().strip()\nd = 0\nfor i in range(len(s)):\n    if s[i] == '1':\n        d = d + 2 ** (len(s) - 1 - i)\nprint(d)\n","sample_in":"101101\n","sample_out":"45\n","needs_plot":false},{"id":"c25","t":"code","topic":"十进制转二进制","group":"进制与存储","stem":"输入一个十进制正整数 n，输出它的二进制表示（只含 0、1，不带 `0b` 前缀）。不得调用 `bin()`。","explain":"反复用 n % 2 取余、n // 2 降位，把新余数拼在字符串左边，等价于“余数从下往上读”；s or '0' 处理 n = 0。","code":"","answer_code":"n = int(input())\ns = ''\nwhile n > 0:\n    s = str(n % 2) + s\n    n = n // 2\nprint(s or '0')\n","sample_in":"37\n","sample_out":"100101\n","needs_plot":false},{"id":"c26","t":"code","topic":"小数转二进制","group":"进制与存储","stem":"输入一个十进制正纯小数 d（0 < d < 1），输出它保留 8 位小数的二进制表示，形如 `0.xxxxxxxx`。","explain":"每次乘 2 取整数部分作为当前小数位，再把整数部分减掉继续；固定循环 8 次即保留 8 位，0.1 被截断为 0.00011001。","code":"","answer_code":"d = float(input())\nb = '0.'\nfor _ in range(8):\n    d = d * 2\n    if d >= 1:\n        b = b + '1'\n        d = d - 1\n    else:\n        b = b + '0'\nprint(b)\n","sample_in":"0.1\n","sample_out":"0.00011001\n","needs_plot":false},{"id":"c27","t":"code","topic":"凯撒加密","group":"字符编码与凯撒","stem":"输入一行明文和一个密钥 key（第二行，整数），对明文中的小写字母 a~z 做凯撒加密：向后循环偏移 key 位，其余字符原样输出。","explain":"xid = ord(x) − ord('a') 把字母映射到 0~25，(xid + key) % 26 实现循环偏移，再由 chr 还原；非 a~z 字符原样拼接。","code":"","answer_code":"text = input()\nkey = int(input())\nfirst = ord('a')\nresult = ''\nfor x in text:\n    if 'a' <= x <= 'z':\n        xid = ord(x) - first\n        yid = (xid + key) % 26\n        result = result + chr(first + yid)\n    else:\n        result = result + x\nprint(result)\n","sample_in":"attack tonight!\n2\n","sample_out":"cvvcem vqpkijv!\n","needs_plot":false},{"id":"c28","t":"code","topic":"补码位模式","group":"原码补码与浮点","stem":"输入一个十进制整数 n（-255 ≤ n ≤ 255），输出它 8 位补码的位模式：8 个 0/1 字符，不足 8 位时左侧补 0。","explain":"补码的本质是模 256 取余：n % 256 把负数映射到 128~255，再用 format 补足 8 位就是补码位模式。","code":"","answer_code":"n = int(input())\nprint(format(n % 256, '08b'))","sample_in":"-13\n","sample_out":"11110011\n","needs_plot":false},{"id":"c29","t":"code","topic":"补码位模式","group":"原码补码与浮点","stem":"输入一个在 −128~127 之间的整数 x，用位运算求它的 8 位补码，输出 8 位二进制位模式（如 −13 输出 `11110011`）。","explain":"x & 0xFF 取低 8 位，把 Python 无限延伸的符号位截断，得到 x 的 8 位补码位模式，再用 format 补零到 8 位。","code":"","answer_code":"x = int(input())\nprint(format(x & 0xFF, '08b'))\n","sample_in":"-13\n","sample_out":"11110011\n","needs_plot":false},{"id":"c30","t":"code","topic":"凯撒加密","group":"字符编码与凯撒","stem":"输入一行只含小写英文字母和空格的明文，再输入整数 key（1~25），输出凯撒加密后的密文。规则：小写字母在字母表上循环偏移 key 位（'z' 之后回到 'a'），空格原样保留。","explain":"先用 ord(x) - ord('a') 把字母换成 0~25 的编号，加上 key 后对 26 取模实现循环，再用 chr 转回字母；空格不满足 'a' <= x <= 'z'，直接拼回结果。","code":"","answer_code":"text = input()\nkey = int(input())\nresult = ''\nfor x in text:\n    if 'a' <= x <= 'z':\n        xid = ord(x) - ord('a')\n        yid = (xid + key) % 26\n        result = result + chr(ord('a') + yid)\n    else:\n        result = result + x\nprint(result)","sample_in":"hello\n3\n","sample_out":"khoor\n","needs_plot":false},{"id":"c31","t":"code","topic":"凯撒解密","group":"字符编码与凯撒","stem":"输入一行凯撒密文（只含小写英文字母和空格），再输入整数 key（1~25），输出解密后的明文：每个小写字母向前移 key 位，空格原样保留。","explain":"解密可以复用加密公式，只要把偏移量换成 26 - key：yid = (xid + 26 - key) % 26，向后再移 26 - key 位就等于向前移 key 位。","code":"","answer_code":"text = input()\nkey = int(input())\nresult = ''\nfor x in text:\n    if 'a' <= x <= 'z':\n        xid = ord(x) - ord('a')\n        yid = (xid + (26 - key)) % 26\n        result = result + chr(ord('a') + yid)\n    else:\n        result = result + x\nprint(result)","sample_in":"khoor\n3\n","sample_out":"hello\n","needs_plot":false},{"id":"c32","t":"code","topic":"字母统计","group":"字符编码与凯撒","stem":"输入一行文本，统计其中每个小写英文字母出现的次数，按字母表顺序输出出现过的字母及次数，格式为 `字母:次数`，每个字母一行。","explain":"用字典按字母累计次数，遍历 text 时只统计 'a'~'z'；最后对字典的键排序再输出，保证按字母表顺序。","code":"","answer_code":"text = input()\ncount = {}\nfor ch in text:\n    if 'a' <= ch <= 'z':\n        count[ch] = count.get(ch, 0) + 1\nfor ch in sorted(count):\n    print(ch + ':' + str(count[ch]))","sample_in":"hello world\n","sample_out":"d:1\ne:1\nh:1\nl:3\no:2\nr:1\nw:1\n","needs_plot":false},{"id":"c33","t":"code","topic":"综合应用","group":"字符编码与凯撒","stem":"输入一行只含小写英文字母和空格的明文，再输入整数 key（1~25）。先输出凯撒加密后的密文，再输出密文中出现次数最多的字母及其次数（用空格分隔）；若多个字母并列最多，输出字母表序最小的那个。保证密文中至少有一个小写字母。","explain":"先按凯撒规则得到密文并输出；再用长度为 26 的列表累计每个字母的次数，从 a 到 z 顺序扫描取第一个最大值，正好满足并列时取字母表序最小的字母。","code":"","answer_code":"text = input()\nkey = int(input())\n\nresult = ''\nfor x in text:\n    if 'a' <= x <= 'z':\n        xid = ord(x) - ord('a')\n        yid = (xid + key) % 26\n        result = result + chr(ord('a') + yid)\n    else:\n        result = result + x\n\ncounts = [0] * 26\nfor x in result:\n    if 'a' <= x <= 'z':\n        counts[ord(x) - ord('a')] = counts[ord(x) - ord('a')] + 1\n\nbest = 0\nfor i in range(26):\n    if counts[i] > counts[best]:\n        best = i\n\nprint(result)\nprint(chr(ord('a') + best), counts[best])","sample_in":"hello world\n3\n","sample_out":"khoor zruog\no 3\n","needs_plot":false},{"id":"c34","t":"code","topic":"正负与奇偶","group":"分支与条件","stem":"输入一行一个整数 `n`（-1000 ≤ n ≤ 1000）。请分两行输出判断结果：第一行按符号判断，`n` 大于 0 输出 `Positive`，小于 0 输出 `Negative`，等于 0 输出 `Zero`；第二行按奇偶判断，`n` 能被 2 整除输出 `Even`，否则输出 `Odd`（0 按偶数处理）。\n样例：输入 `-7`，输出两行，依次为 `Negative` 和 `Odd`。","explain":"`if` 先按符号分成大于 0、小于 0、等于 0 三条互斥分支；然后单独判断奇偶，`n % 2 == 0` 时输出 Even，0 也能被 2 整除，所以 0 归入偶数。","code":"","answer_code":"n = int(input())\nif n > 0:\n    print('Positive')\nelif n < 0:\n    print('Negative')\nelse:\n    print('Zero')\nif n % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')","sample_in":"-7\n","sample_out":"Negative\nOdd\n","needs_plot":false},{"id":"c35","t":"code","topic":"三数排序","group":"分支与条件","stem":"输入一行三个整数 `a`、`b`、`c`（-1000 ≤ a, b, c ≤ 1000），两两之间用一个空格分隔，允许相等。请把它们按从小到大的顺序输出，数字之间用一个空格分隔，行末不要有多余空格。\n样例：输入 `3 1 2`，输出 `1 2 3`。","explain":"先用 `a > b` 把前两个数交换成有序，再用 `b > c` 把最大值换到 `c`，此时 `c` 一定是最大数，最后再比较一次 `a` 和 `b`，三次条件交换后三个数必然升序。","code":"","answer_code":"a, b, c = map(int, input().split())\nif a > b:\n    a, b = b, a\nif b > c:\n    b, c = c, b\nif a > b:\n    a, b = b, a\nprint(a, b, c)","sample_in":"3 1 2\n","sample_out":"1 2 3\n","needs_plot":false},{"id":"c36","t":"code","topic":"坐标象限","group":"分支与条件","stem":"输入一行两个整数 `x` 和 `y`（-100 ≤ x, y ≤ 100），用一个空格分隔，表示平面直角坐标系中的一个点。请判断它的位置并输出：第一象限输出 `Q1`，第二象限输出 `Q2`，第三象限输出 `Q3`，第四象限输出 `Q4`；只要 `x` 或 `y` 为 0（点落在坐标轴上，含原点），一律输出 `axis`。\n样例：输入 `3 -4`，输出 `Q4`。","explain":"先用 `x == 0 or y == 0` 把坐标轴上的情况（含原点）一次排除，剩下的点 `x`、`y` 都非零，再用符号组合区分四个象限，最后的 `else` 必然是第四象限。","code":"","answer_code":"x, y = map(int, input().split())\nif x == 0 or y == 0:\n    print('axis')\nelif x > 0 and y > 0:\n    print('Q1')\nelif x < 0 and y > 0:\n    print('Q2')\nelif x < 0 and y < 0:\n    print('Q3')\nelse:\n    print('Q4')","sample_in":"3 -4\n","sample_out":"Q4\n","needs_plot":false},{"id":"c37","t":"code","topic":"日期合法性","group":"分支与条件","stem":"输入一行三个整数 `year`、`month`、`day`，之间用一个空格分隔，其中 1 ≤ year ≤ 9999，0 ≤ month ≤ 13，0 ≤ day ≤ 32（月和日都可能越界）。请判断这一天在公历中是否存在：存在输出 `valid`，不存在输出 `invalid`。\n月份天数规则：1、3、5、7、8、10、12 月有 31 天，4、6、9、11 月有 30 天，2 月平年 28 天、闰年 29 天；能被 4 整除但不能被 100 整除，或能被 400 整除的年份是闰年。\n样例：输入 `2023 2 29`，输出 `invalid`（2023 不是闰年，2 月只有 28 天）。","explain":"先把月份越界和日期小于 1 的情况直接判为非法；再按大月 31 天、小月 30 天、2 月按闰年规则取 29 或 28 天确定当月天数；最后用 `d <= days` 判断日是否越界。","code":"","answer_code":"y, m, d = map(int, input().split())\nif m < 1 or m > 12 or d < 1:\n    print('invalid')\nelse:\n    if m in (1, 3, 5, 7, 8, 10, 12):\n        days = 31\n    elif m in (4, 6, 9, 11):\n        days = 30\n    else:\n        leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0\n        days = 29 if leap else 28\n    print('valid' if d <= days else 'invalid')","sample_in":"2023 2 29\n","sample_out":"invalid\n","needs_plot":false},{"id":"c38","t":"code","topic":"三角形判定","group":"分支与条件","stem":"输入一行三个正整数 `a`、`b`、`c`（1 ≤ a, b, c ≤ 200），用一个空格分隔，表示三条线段的长度。若能构成三角形，请继续判断类型：三边都相等输出 `equilateral`，只有两边相等输出 `isosceles`，三边互不相等输出 `scalene`；不能构成三角形则输出 `no`。\n样例：输入 `3 3 5`，输出 `isosceles`。","explain":"先用「任意两边之和大于第三边」筛掉不能成形的组合；分类时必须先判三边相等，再判两边相等，否则等边三角形会先落进等腰分支。","code":"","answer_code":"a, b, c = map(int, input().split())\nif a + b <= c or a + c <= b or b + c <= a:\n    print('no')\nelif a == b and b == c:\n    print('equilateral')\nelif a == b or a == c or b == c:\n    print('isosceles')\nelse:\n    print('scalene')","sample_in":"3 3 5\n","sample_out":"isosceles\n","needs_plot":false},{"id":"c39","t":"code","topic":"分段计价","group":"分支与条件","stem":"某网店按订单金额分段打折：金额低于 100 元不打折；满 100 元不满 300 元打 9 折；满 300 元不满 500 元打 8 折；满 500 元打 7 折，并在打折后的金额上再减 20 元。\n输入一行一个实数 `amount`（0 < amount < 10000，最多两位小数），表示商品总额。请输出实际应付金额，保留两位小数。\n样例：输入 `520`，输出 `344.00`（520 打 7 折得 364，再减 20 得 344）。","explain":"四个区间的判断条件只写各自的上界，`elif` 自上而下命中一个就跳出，天然保证互斥；500 元及以上这一档要先打 7 折再减 20，最后用 `%.2f` 保留两位小数。","code":"","answer_code":"amount = float(input())\nif amount < 100:\n    pay = amount\nelif amount < 300:\n    pay = amount * 0.9\nelif amount < 500:\n    pay = amount * 0.8\nelse:\n    pay = amount * 0.7 - 20\nprint('%.2f' % pay)","sample_in":"520\n","sample_out":"344.00\n","needs_plot":false},{"id":"c40","t":"code","topic":"密码强度","group":"分支与条件","stem":"输入一行一个不含空格的字符串（长度不超过 30，可能含英文字母、数字和其他可见字符），把它当作密码。请按下列规则输出强度等级：长度小于 6 输出 `weak`；否则若长度不小于 12，并且同时含有大写字母、小写字母和数字三类字符，输出 `strong`；其余情况输出 `medium`。\n样例：输入 `Abc123`，输出 `medium`（长度 6，字符类别齐全但不足 12 位）。","explain":"先分别求出「有大写」「有小写」「有数字」三个布尔量，再按优先级判断：长度不足 6 直接 weak；`strong` 要用 `and` 同时要求长度和三字符类；剩下的一律 medium。","code":"","answer_code":"s = input()\nhas_up = any('A' <= ch <= 'Z' for ch in s)\nhas_low = any('a' <= ch <= 'z' for ch in s)\nhas_dig = any('0' <= ch <= '9' for ch in s)\nif len(s) < 6:\n    print('weak')\nelif len(s) >= 12 and has_up and has_low and has_dig:\n    print('strong')\nelse:\n    print('medium')","sample_in":"Abc123\n","sample_out":"medium\n","needs_plot":false},{"id":"c41","t":"code","topic":"多条件判断","group":"分支与条件","stem":"某影院规定：未完成实名认证的观众一律不能购票；已完成实名认证的观众，年满 12 周岁可以单独购票，未满 12 周岁必须由监护人陪同才能购票。\n输入三行：第一行一个整数 `age`（1 ≤ age ≤ 120）；第二行表示是否已完成实名认证，只能是 `yes` 或 `no`；第三行表示是否有监护人陪同，只能是 `yes` 或 `no`。请输出一行判断结果：未完成实名认证输出 `deny:unverified`；已完成实名认证、但未满 12 周岁且没有监护人陪同输出 `deny:minor`；其余情况输出 `allow`。\n样例：三行依次输入 `11`、`yes`、`no`，输出 `deny:minor`。","explain":"实名认证是硬条件，必须最先判断；未满 12 周岁且没有陪同这两个条件要同时成立才拒绝，所以用 `and` 连接，剩下的情况都放行。","code":"","answer_code":"age = int(input())\nverified = input().strip()\nguardian = input().strip()\nif verified != 'yes':\n    print('deny:unverified')\nelif age < 12 and guardian != 'yes':\n    print('deny:minor')\nelse:\n    print('allow')","sample_in":"11\nyes\nno\n","sample_out":"deny:minor\n","needs_plot":false},{"id":"c42","t":"code","topic":"快递计费","group":"分支与条件","stem":"某快递公司按区域和重量计费：不足 1 公斤（kg）的部分按 1 公斤计，即计费重量是重量向上取整后的整公斤数；首重 1 公斤的运费为 1 区 10 元、2 区 12 元、3 区 15 元；超过首重的部分每 0.5 公斤加收运费，不足 0.5 公斤按 0.5 公斤计，每 0.5 公斤为 1 区 3 元、2 区 4 元、3 区 5 元；总运费达到或超过 80 元时打 9 折。\n输入两行：第一行一个实数 `w`（0 < w ≤ 50，最多一位小数），表示重量；第二行一个整数 `r`，表示区域（`1`、`2`、`3` 之一）。请输出总运费，保留两位小数。\n样例：两行依次输入 `3.2`、`2`，输出 `36.00`（计费重量 4 kg，续重 3 kg 即 6 个 0.5 kg，首重 12 元加 6×4 元共 36 元，未满 80 元不打折）。","explain":"先用 `math.ceil` 把不足 1 公斤的部分进位成整公斤，续重按 0.5 公斤计数，整公斤数减 1 再乘 2 就是续重单位数；区域决定首重和续重单价，最后判断运费是否满 80 元再打 9 折。","code":"","answer_code":"import math\nw = float(input())\nr = int(input())\nkg = math.ceil(w - 1e-9)\nif r == 1:\n    first, per = 10, 3\nelif r == 2:\n    first, per = 12, 4\nelse:\n    first, per = 15, 5\nunits = (kg - 1) * 2\nfee = first + units * per\nif fee >= 80:\n    fee = fee * 0.9\nprint('%.2f' % fee)","sample_in":"3.2\n2\n","sample_out":"36.00\n","needs_plot":false},{"id":"c43","t":"code","topic":"运算符分支","group":"分支与条件","stem":"输入一行一个算式，格式为「整数 空格 运算符 空格 整数」，例如 `12 * 5`、`-7 + 3`；两个整数的绝对值都不超过 10000，运算符为 `+`、`-`、`*`、`/` 之一，也可能出现其他字符。\n请按下列规则输出结果：运算符不是这四种时输出 `unknown operator`；运算符为 `/` 且除数为 0 时输出 `divide by zero`；其余情况输出计算结果，其中 `+`、`-`、`*` 按整数输出，`/` 保留两位小数（如 `5 / 2` 输出 `2.50`）。\n样例：输入 `7 / 2`，输出 `3.50`。","explain":"先按空格切分并取出运算符，用 `elif` 依次匹配四种运算符；`/` 分支内还要单独判断除数是否为 0，最后的 `else` 兜住其余无法识别的运算符。","code":"","answer_code":"parts = input().split()\na = int(parts[0])\nop = parts[1]\nb = int(parts[2])\nif op == '+':\n    print(a + b)\nelif op == '-':\n    print(a - b)\nelif op == '*':\n    print(a * b)\nelif op == '/':\n    if b == 0:\n        print('divide by zero')\n    else:\n        print('%.2f' % (a / b))\nelse:\n    print('unknown operator')","sample_in":"7 / 2\n","sample_out":"3.50\n","needs_plot":false},{"id":"c44","t":"code","topic":"逐位拆数","group":"循环","stem":"输入一个正整数 n。用 `while` 循环逐位拆出它的每一位数字，输出它的位数与各位数字之和，两个整数之间用一个空格隔开。\n样例：输入 `2024`，输出 `4 8`。","explain":"`n % 10` 取出最低位，`n // 10` 去掉最低位，循环直到 n 变成 0；循环执行的次数就是位数，把每一位加进 total 就得到各位数字之和。","code":"","answer_code":"n = int(input())\ncount = 0\ntotal = 0\nwhile n > 0:\n    d = n % 10\n    total = total + d\n    count = count + 1\n    n = n // 10\nprint(count, total)","sample_in":"2024\n","sample_out":"4 8\n","needs_plot":false},{"id":"c45","t":"code","topic":"区间统计","group":"循环","stem":"输入一个正整数 n，统计 1~n 中能被 3 整除但不能被 5 整除的整数个数并输出。\n样例：输入 `20`，输出 `5`（满足条件的是 3、6、9、12、18）。","explain":"用 for 循环枚举 1~n，`k % 3 == 0 and k % 5 != 0` 同时成立时计数加 1；15、30 这类既能被 3 整除又能被 5 整除的数会被 `!= 0` 这一半条件排除。","code":"","answer_code":"n = int(input())\ncnt = 0\nfor k in range(1, n + 1):\n    if k % 3 == 0 and k % 5 != 0:\n        cnt = cnt + 1\nprint(cnt)","sample_in":"20\n","sample_out":"5\n","needs_plot":false},{"id":"c46","t":"code","topic":"循环计数","group":"循环","stem":"小明第 1 天往储蓄罐里放 1 元，第 2 天放 2 元，……第 k 天放 k 元。输入一个正整数 N（单位：元），输出累计金额首次超过 N 所需要的最小天数 k。\n样例：输入 `100`，输出 `14`（1+2+…+13=91 ≤ 100，1+2+…+14=105 > 100）。","explain":"每轮先把天数加 1，再把当天金额累加进去；`while total <= N` 保证退出循环时累计金额刚刚超过 N，此时的天数就是最小的 k。","code":"","answer_code":"N = int(input())\nday = 0\ntotal = 0\nwhile total <= N:\n    day = day + 1\n    total = total + day\nprint(day)","sample_in":"100\n","sample_out":"14\n","needs_plot":false},{"id":"c47","t":"code","topic":"循环迭代","group":"循环","stem":"一个小球从 h 米高处自由落下，每次落地后反弹回原高度的一半。输入初始高度 h（米，可以是小数）和落地次数 n，各占一行，输出到第 n 次落地为止小球经过的总路程，以及第 n 次反弹的高度，两者之间用一个空格隔开，均保留 2 位小数。\n样例：输入 `100` 和 `10`，输出 `299.61 0.10`。","explain":"第一次落地只走了 h 米，反弹高度为 h/2；之后每多落地一次，就要多走“弹起 + 落回”两段路程，所以循环里加 `2 * bounce` 再让反弹高度减半。用 `'%.2f'` 固定两位小数，避免 0.10 被打印成 `0.1`。","code":"","answer_code":"h = float(input())\nn = int(input())\ntotal = h\nbounce = h / 2\nfor i in range(1, n):\n    total = total + 2 * bounce\n    bounce = bounce / 2\nprint('%.2f %.2f' % (total, bounce))","sample_in":"100\n10\n","sample_out":"299.61 0.10\n","needs_plot":false},{"id":"c48","t":"code","topic":"复利计算","group":"循环","stem":"银行一年期存款的年利率为 r%，每年到期后把本金和利息一起转存（复利）。输入本金 p（元）和年利率 r（整数，5 表示 5%），各占一行，输出存款余额首次达到本金 2 倍所需要的年数，以及那一年的年末余额（保留 2 位小数），两者之间用一个空格隔开。\n样例：输入 `10000` 和 `5`，输出 `15 20789.28`。","explain":"当 `balance < 2 * p` 时余额还没翻倍，每轮乘一次 `1 + r/100` 并把年数加 1；条件不成立时余额已不少于 2p，此时年数和余额就是答案。","code":"","answer_code":"p = float(input())\nr = float(input())\nrate = r / 100\nbalance = p\nyears = 0\nwhile balance < 2 * p:\n    balance = balance * (1 + rate)\n    years = years + 1\nprint(years, '%.2f' % balance)","sample_in":"10000\n5\n","sample_out":"15 20789.28\n","needs_plot":false},{"id":"c49","t":"code","topic":"整数反转","group":"循环","stem":"输入一个非零整数 n（可能为负数，末尾可能带 0），把它的各位数字顺序反转后输出：负号保留在最前面，反转后开头的 0 不输出。\n样例：输入 `-1200`，输出 `-21`。","explain":"先把负号单独记下、把 n 变成正数，再用 `rev = rev * 10 + n % 10` 逐位拼出反转数；末尾的 0 反转后落到最高位之前，整数不保留前导 0，所以自然消失。","code":"","answer_code":"n = int(input())\nsign = 1\nif n < 0:\n    sign = -1\n    n = -n\nrev = 0\nwhile n > 0:\n    rev = rev * 10 + n % 10\n    n = n // 10\nprint(sign * rev)","sample_in":"-1200\n","sample_out":"-21\n","needs_plot":false},{"id":"c50","t":"code","topic":"循环统计","group":"循环","stem":"依次输入若干个整数（每行一个），输入 0 表示输入结束，0 本身不参与统计。忽略其中的所有负数，对其余整数求平均值：输出参与统计的整数个数与平均值（保留 2 位小数），两者之间用一个空格隔开；若没有可统计的整数，输出 `0 0.00`。\n样例：输入 80、-15、92、-3、75、0（每行一个），输出 `3 82.33`。","explain":"读到 0 用 `break` 结束循环，读到负数用 `continue` 跳过，只对非负整数累加并计数；循环结束后先判断个数是否为 0，再决定输出平均值。","code":"","answer_code":"count = 0\ntotal = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    if x < 0:\n        continue\n    total = total + x\n    count = count + 1\nif count == 0:\n    print(0, '0.00')\nelse:\n    print(count, '%.2f' % (total / count))","sample_in":"80\n-15\n92\n-3\n75\n0\n","sample_out":"3 82.33\n","needs_plot":false},{"id":"c51","t":"code","topic":"循环查找","group":"循环","stem":"输入两个正整数 a 和 b（各占一行），输出它们的最小公倍数。要求用循环让候选值从 a、b 中较大的那个开始逐个加 1，直到找到能同时被 a 和 b 整除的数，不要使用 `math.gcd`。\n样例：输入 `12` 和 `18`，输出 `36`。","explain":"最小的公倍数一定不小于 a、b 中较大的那个，所以从它开始逐个加 1；`m % a != 0 or m % b != 0` 在 m 能被两者同时整除时变为假，第一个满足条件的 m 就是最小公倍数。","code":"","answer_code":"a = int(input())\nb = int(input())\nif a > b:\n    m = a\nelse:\n    m = b\nwhile m % a != 0 or m % b != 0:\n    m = m + 1\nprint(m)","sample_in":"12\n18\n","sample_out":"36\n","needs_plot":false},{"id":"c52","t":"code","topic":"迭代逼近","group":"循环","stem":"输入一个正实数 x（可以是小数），用牛顿迭代公式 `y = (y + x / y) / 2` 求平方根的近似值：从 y = x 开始反复迭代，直到 `|y*y - x| < 1e-6` 为止。输出迭代次数和此时的 y（保留 6 位小数），两者之间用一个空格隔开。\n样例：输入 `2`，输出 `4 1.414214`。","explain":"每轮把 y 更新为 y 与 x/y 的平均值，误差会迅速缩小；`abs(y*y - x) > 1e-6` 是继续迭代的条件，写成 `>` 才能保证退出时误差已经小于 1e-6，初始值 y = x 使输入为 1 时直接结束、一次也不迭代。","code":"","answer_code":"x = float(input())\ny = x\nn = 0\nwhile abs(y * y - x) > 1e-6:\n    y = (y + x / y) / 2\n    n = n + 1\nprint(n, '%.6f' % y)","sample_in":"2\n","sample_out":"4 1.414214\n","needs_plot":false},{"id":"c53","t":"code","topic":"二进制加法","group":"进制与存储","stem":"输入两个只含 0 和 1 的字符串（各占一行，长度不超过 100，允许有前导 0），输出它们相加之和的二进制表示，不加前导 0（和为 0 时输出 0）。禁止使用 int(x, 2)、bin() 等内置转换，必须自己按位进位。","explain":"从右往左逐位相加，carry 记录进位；每一位结果取 s % 2，进位为 s // 2。循环条件要带上 carry，最后去掉前导 0；输入 1011（11）与 1101（13）相加得 11000（24）。","code":"","answer_code":"a = input().strip()\nb = input().strip()\ni, j = len(a) - 1, len(b) - 1\ncarry = 0\nout = ''\nwhile i >= 0 or j >= 0 or carry:\n    s = carry\n    if i >= 0:\n        s += int(a[i])\n        i -= 1\n    if j >= 0:\n        s += int(b[j])\n        j -= 1\n    out = str(s % 2) + out\n    carry = s // 2\nout = out.lstrip('0') or '0'\nprint(out)","sample_in":"1011\n1101\n","sample_out":"11000\n","needs_plot":false},{"id":"c54","t":"code","topic":"循环嵌套","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 20），输出 n 行右对齐的星号直角三角形：第 i 行先输出 n-i 个空格，再输出 i 个星号，行末不要有多余空格。","explain":"外层循环按行推进，两个内层循环分别打印 n-i 个空格和 i 个星号；空格在前、星号在后，所以每行星号紧贴右边界，形成右对齐三角形。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    for k in range(n - i):\n        print(' ', end='')\n    for j in range(i):\n        print('*', end='')\n    print()\n","sample_in":"5\n","sample_out":"    *\n   **\n  ***\n ****\n*****\n","needs_plot":false},{"id":"c55","t":"code","topic":"图形输出","group":"图形与表格","stem":"输入一个正整数 n（3 ≤ n ≤ 20）作为边长，用星号输出 n 行 n 列的空心正方形：第 1 行和第 n 行各输出 n 个连续的星号；其余每行只输出 1 个星号、n-2 个空格、1 个星号。每行占一行，行末不要有多余空格。","explain":"上下两条边整行都是星号；中间每行只有首、尾两个星号，长度为 1+(n-2)+1，正好等于边长 n，于是内部被“掏空”。","code":"","answer_code":"n = int(input())\nprint('*' * n)\nfor i in range(n - 2):\n    print('*' + ' ' * (n - 2) + '*')\nprint('*' * n)\n","sample_in":"5\n","sample_out":"*****\n*   *\n*   *\n*   *\n*****\n","needs_plot":false},{"id":"c56","t":"code","topic":"表格输出","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 20），输出 1~n 的平方、立方表：第 1 行是表头 `i`、`i^2`、`i^3`，随后每行依次输出 i、i*i、i*i*i；每个字段占 5 列并右对齐，字段之间不另加空格，行末不要有多余空格。","explain":"`%5d`（表头用 `%5s`）表示按 5 列右对齐输出，不足 5 位左边补空格；三列用同样的宽度，纵向就能对齐成表。","code":"","answer_code":"n = int(input())\nprint('%5s%5s%5s' % ('i', 'i^2', 'i^3'))\nfor i in range(1, n + 1):\n    print('%5d%5d%5d' % (i, i * i, i * i * i))\n","sample_in":"4\n","sample_out":"    i  i^2  i^3\n    1    1    1\n    2    4    8\n    3    9   27\n    4   16   64\n","needs_plot":false},{"id":"c57","t":"code","topic":"数字金字塔","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 9），输出 n 行数字金字塔：第 i 行先输出 n-i 个空格，再正序输出 1~i，接着倒序输出 i-1~1；数字之间不加任何分隔符，行末不要有多余空格。","explain":"第 i 行左半段是 1~i、右半段是 i-1~1，两段直接拼接就得到 121、12321 这样的回文数字串；行首补 n-i 个空格使它居中。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    line = ''\n    for j in range(1, i + 1):\n        line += str(j)\n    for j in range(i - 1, 0, -1):\n        line += str(j)\n    print(' ' * (n - i) + line)\n","sample_in":"5\n","sample_out":"    1\n   121\n  12321\n 1234321\n123454321\n","needs_plot":false},{"id":"c58","t":"code","topic":"字母三角形","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 26），输出 n 行字母三角形：第 i 行先正序输出第 1~i 个大写字母，再倒序输出第 i-1~1 个大写字母；字母之间不加任何分隔符，行首不留多余空格。","explain":"`chr(65 + k)` 依次给出 A、B、C…；正序段长 i、倒序段长 i-1，第 1 行倒序段为空，所以第一行只有一个 A。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    line = ''\n    for j in range(i):\n        line += chr(65 + j)\n    for j in range(i - 2, -1, -1):\n        line += chr(65 + j)\n    print(line)\n","sample_in":"5\n","sample_out":"A\nABA\nABCBA\nABCDCBA\nABCDEDCBA\n","needs_plot":false},{"id":"c59","t":"code","topic":"杨辉三角","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 10），输出杨辉三角的前 n 行：每行两端都是 1，中间的每个数等于上一行与它相邻的两个数之和；同一行的数字之间用一个空格隔开，第 i 行前面再补 n-i 个空格使其居中，行末不要有多余空格。","explain":"每行首尾固定为 1，中间第 k 个数等于上一行第 k-1 个与第 k 个之和；外层逐行推进，内层用上一行算出下一行，行首补 n-i 个空格即可居中。","code":"","answer_code":"n = int(input())\nrow = [1]\nfor i in range(1, n + 1):\n    print(' ' * (n - i) + ' '.join(str(x) for x in row))\n    nxt = [1]\n    for k in range(len(row) - 1):\n        nxt.append(row[k] + row[k + 1])\n    nxt.append(1)\n    row = nxt\n","sample_in":"5\n","sample_out":"    1\n   1 1\n  1 2 1\n 1 3 3 1\n1 4 6 4 1\n","needs_plot":false},{"id":"c60","t":"code","topic":"棋盘格","group":"图形与表格","stem":"输入一个正整数 n（2 ≤ n ≤ 20），输出 n 行 n 列的棋盘格：行号 i、列号 j 都从 1 开始数，当 i+j 为偶数时该格输出 `#`，为奇数时输出 `.`。每行连续输出 n 个字符，字符之间不加空格，行末不要有多余空格。","explain":"`(i + j) % 2` 的奇偶在相邻格之间必然翻转，所以每一行、每一列都与相邻格交替；左上角 (1,1) 之和为偶数取 `#`，整张图就成了棋盘。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    line = ''\n    for j in range(1, n + 1):\n        if (i + j) % 2 == 0:\n            line += '#'\n        else:\n            line += '.'\n    print(line)\n","sample_in":"5\n","sample_out":"#.#.#\n.#.#.\n#.#.#\n.#.#.\n#.#.#\n","needs_plot":false},{"id":"c61","t":"code","topic":"乘法表","group":"图形与表格","stem":"输入一个正整数 n（1 ≤ n ≤ 9），输出 n 行倒置的乘法表：第 1 行从 `n*1` 到 `n*n`，第 2 行从 `(n-1)*1` 到 `(n-1)*(n-1)`，逐行递减，最后一行只有 `1*1=1`；每项写成 `k*j=积`，同一行的各项之间用一个空格隔开，行末不要有空格。","explain":"外层 k 从 n 递减到 1 控制行号，内层 j 只走到 k，所以第 1 行最长、最后一行最短；用 `' '.join` 拼接，只在项之间插空格，行末不会多出空格。","code":"","answer_code":"n = int(input())\nfor k in range(n, 0, -1):\n    parts = []\n    for j in range(1, k + 1):\n        parts.append('%d*%d=%d' % (k, j, k * j))\n    print(' '.join(parts))\n","sample_in":"5\n","sample_out":"5*1=5 5*2=10 5*3=15 5*4=20 5*5=25\n4*1=4 4*2=8 4*3=12 4*4=16\n3*1=3 3*2=6 3*3=9\n2*1=2 2*2=4\n1*1=1\n","needs_plot":false},{"id":"c62","t":"code","topic":"矩阵打印","group":"图形与表格","stem":"本题没有输入。输出一个固定的 5 行 5 列螺旋矩阵：把整数 1~25 从第 1 行第 1 列开始，按顺时针方向由外圈向内圈依次填入。每行输出 5 个数，数之间用一个空格隔开，行末不要有多余空格。","explain":"用 `(dx, dy)` 记录当前方向，每填一个数就试着按该方向走一步；若越界或目标格已填过，就顺时针转 90°（`dx, dy = dy, -dx`），直到 25 个数填完。","code":"","answer_code":"n = 5\nmat = [[0] * n for _ in range(n)]\nx, y = 0, 0\ndx, dy = 0, 1\nfor k in range(1, n * n + 1):\n    mat[x][y] = k\n    nx, ny = x + dx, y + dy\n    if not (0 <= nx < n and 0 <= ny < n) or mat[nx][ny] != 0:\n        dx, dy = dy, -dx\n        nx, ny = x + dx, y + dy\n    x, y = nx, ny\nfor r in mat:\n    print(' '.join(str(v) for v in r))\n","sample_in":"","sample_out":"1 2 3 4 5\n16 17 18 19 6\n15 24 25 20 7\n14 23 22 21 8\n13 12 11 10 9\n","needs_plot":false},{"id":"c63","t":"code","topic":"空心图形","group":"图形与表格","stem":"输入一个正整数 n（2 ≤ n ≤ 20），输出 n 行空心的等腰三角形：第 1 行只输出 1 个星号；第 n 行连续输出 2n-1 个星号作为底边；其余第 i 行只输出左右两个星号，两星之间用 2i-3 个空格填满。每行前面补 n-i 个空格使图形居中，行末不要有多余空格。","explain":"第 i 行前面的 n-i 个空格让左端星号连成斜边；两星之间填 2i-3 个空格，右端星号正好落在另一条斜边上，只有首行和最后一行需要单独处理。","code":"","answer_code":"n = int(input())\nfor i in range(1, n + 1):\n    if i == 1:\n        print(' ' * (n - 1) + '*')\n    elif i == n:\n        print('*' * (2 * n - 1))\n    else:\n        print(' ' * (n - i) + '*' + ' ' * (2 * i - 3) + '*')\n","sample_in":"5\n","sample_out":"    *\n   * *\n  *   *\n *     *\n*********\n","needs_plot":false},{"id":"c64","t":"code","topic":"次大值","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个，每个数的绝对值不超过 1000）。请输出这些数中**第二大**的数：相同的数只看成一个，再去比较大小；如果不存在第二大的数（例如所有数都相同，或只有一个数），输出 `-1`。结果占一行。\n样例：输入 `5 3 9 9 7`，去掉重复后为 3、5、7、9，第二大的是 7，输出 `7`。","explain":"`set(nums)` 去掉重复元素后再 `sorted` 升序排列，倒数第一个是最大值、倒数第二个就是第二大的不同值；去重后不足 2 个元素说明不存在次大值。","code":"","answer_code":"nums = list(map(int, input().split()))\nuniq = sorted(set(nums))\nif len(uniq) < 2:\n    print(-1)\nelse:\n    print(uniq[-2])\n","sample_in":"5 3 9 9 7\n","sample_out":"7\n","needs_plot":false},{"id":"c65","t":"code","topic":"正负统计","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个）。请分别统计其中正数的个数与负数的个数，0 既不算正数也不算负数，直接跳过。输出两个整数，先正数个数、后负数个数，两者之间用一个空格分隔。\n样例：输入 `10 -3 0 7 -8 0 2 -5 6`，正数有 10、7、2、6 共 4 个，负数有 -3、-8、-5 共 3 个，输出 `4 3`。","explain":"遍历列表：`x > 0` 时正数计数加 1，`x < 0` 时负数计数加 1，`x == 0` 两个分支都不进入，所以 0 被自然跳过。","code":"","answer_code":"nums = list(map(int, input().split()))\npos = 0\nneg = 0\nfor x in nums:\n    if x > 0:\n        pos += 1\n    elif x < 0:\n        neg += 1\nprint(pos, neg)\n","sample_in":"10 -3 0 7 -8 0 2 -5 6\n","sample_out":"4 3\n","needs_plot":false},{"id":"c66","t":"code","topic":"奇偶分栏","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔，其中至少有一个奇数、也至少有一个偶数。请把奇数和偶数分开，各自从小到大排好序，分两行输出：第一行输出全部奇数，第二行输出全部偶数；同一行的数之间用一个空格分隔，行末不要有多余空格。\n样例：输入 `12 7 3 8 4 9 6`，第一行输出 `3 7 9`，第二行输出 `4 6 8 12`。","explain":"用 `x % 2 != 0` 判断奇数并分别追加到两个列表，再各自 `sort()`；最后用 `' '.join(...)` 把数字转成字符串拼成一行，避免行末多出空格。","code":"","answer_code":"nums = list(map(int, input().split()))\nodds = []\nevens = []\nfor x in nums:\n    if x % 2 != 0:\n        odds.append(x)\n    else:\n        evens.append(x)\nodds.sort()\nevens.sort()\nprint(' '.join(map(str, odds)))\nprint(' '.join(map(str, evens)))\n","sample_in":"12 7 3 8 4 9 6\n","sample_out":"3 7 9\n4 6 8 12\n","needs_plot":false},{"id":"c67","t":"code","topic":"中位数","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个）。请先排序，再求这组数的中位数并占一行输出：数据个数为奇数时，中位数就是最中间的那个数；个数为偶数时，中位数是中间两个数的平均值。结果保留 1 位小数（用 `'%.1f'` 固定）。\n样例：输入 `9 2 7 4`，排序后是 2、4、7、9，中间两个数 4 和 7 的平均值为 5.5，输出 `5.5`。","explain":"排序后若长度为奇数，下标 `n // 2` 正好指向正中间；若为偶数，中间两个数的下标是 `n // 2 - 1` 与 `n // 2`，取平均后再用 `'%.1f'` 统一成 1 位小数。","code":"","answer_code":"nums = list(map(int, input().split()))\nnums.sort()\nn = len(nums)\nif n % 2 == 1:\n    med = nums[n // 2]\nelse:\n    med = (nums[n // 2 - 1] + nums[n // 2]) / 2\nprint('%.1f' % med)\n","sample_in":"9 2 7 4\n","sample_out":"5.5\n","needs_plot":false},{"id":"c68","t":"code","topic":"众数","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个，每个数都在 0~99 之间）。请找出出现次数最多的数（众数）并占一行输出；如果有多个数的出现次数并列最多，输出其中最小的那个。\n样例：输入 `3 1 3 2 2 5`，3 和 2 都出现了 2 次、并列最多，取较小的 2，输出 `2`。","explain":"先把 `set(nums)` 升序去重，再依次用 `nums.count(x)` 统计次数；只有次数严格大于当前最大值时才替换，因此并列时保留先遇到的较小值。","code":"","answer_code":"nums = list(map(int, input().split()))\nbest = -1\nbest_cnt = -1\nfor x in sorted(set(nums)):\n    c = nums.count(x)\n    if c > best_cnt:\n        best = x\n        best_cnt = c\nprint(best)\n","sample_in":"3 1 3 2 2 5\n","sample_out":"2\n","needs_plot":false},{"id":"c69","t":"code","topic":"相邻差最大值","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 2 个）。请依次计算每一对相邻元素“后一个减前一个”的差，找出这些差中的最大值，并输出这个最大值与它**第一次**出现的位置。差的下标这样编号：第 1、2 个数之间的差下标为 0，第 2、3 个数之间的差下标为 1，依此类推。两个整数在同一行内用空格分隔。\n样例：输入 `3 10 4 12 9`，相邻差依次为 7、-6、8、-3，最大的是 8，它是第 3 个差（下标 2），输出 `8 2`。","explain":"先用最前面的一对相邻数作为初始最大值，再从下标 1 开始遍历到 `n-2`，用严格大于比较更新，这样并列最大时保留下标更小的那一个。","code":"","answer_code":"nums = list(map(int, input().split()))\nbest = nums[1] - nums[0]\nidx = 0\nfor i in range(1, len(nums) - 1):\n    d = nums[i + 1] - nums[i]\n    if d > best:\n        best = d\n        idx = i\nprint(best, idx)\n","sample_in":"3 10 4 12 9\n","sample_out":"8 2\n","needs_plot":false},{"id":"c70","t":"code","topic":"峰值个数","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个）。若某个数比它左右两边的数都大，就称它为一个峰值；第一个数和最后一个数没有完整的左右邻居，不算峰值。请输出峰值的个数与从左往右第一个峰值的下标（下标从 0 开始），两个整数用空格分隔；一个峰值也没有时输出 `0 -1`。\n样例：输入 `1 5 2 8 3 3 7`，下标 1 的 5 和下标 3 的 8 都是峰值，共 2 个，第一个在下标 1，输出 `2 1`。","explain":"峰值必须同时满足“比左邻大”和“比右邻大”，所以只遍历下标 1~n-2；计数时用 `first == -1` 判断，第一次遇到峰值时记下它的下标。","code":"","answer_code":"nums = list(map(int, input().split()))\ncnt = 0\nfirst = -1\nfor i in range(1, len(nums) - 1):\n    if nums[i] > nums[i - 1] and nums[i] > nums[i + 1]:\n        cnt += 1\n        if first == -1:\n            first = i\nprint(cnt, first)\n","sample_in":"1 5 2 8 3 3 7\n","sample_out":"2 1\n","needs_plot":false},{"id":"c71","t":"code","topic":"滑动窗口","group":"列表与推导式","stem":"输入两行。第一行是若干个整数，两两之间用一个空格分隔（个数不少于 1 个）；第二行是一个正整数 k（1 ≤ k ≤ 数的个数）。请在第一行中找出所有长度为 k 的连续子段，求每一段的元素之和，输出其中最大的和，以及这个和第一次出现时子段的起始下标（下标从 0 开始），两个整数用空格分隔。\n样例：输入第一行 `2 1 5 1 3 2`、第二行 `3`，长度 3 的子段和依次为 8、7、9、6，最大的是 9，从下标 2 开始，输出 `9 2`。","explain":"先算出第一个窗口的和，之后每向右滑一格就减去移出的左端元素、加上新进入的右端元素，窗口和只用 O(1) 时间更新；用严格大于比较，并列最大时保留最先出现的起点。","code":"","answer_code":"nums = list(map(int, input().split()))\nk = int(input())\ns = sum(nums[:k])\nbest = s\nidx = 0\nfor i in range(1, len(nums) - k + 1):\n    s = s - nums[i - 1] + nums[i + k - 1]\n    if s > best:\n        best = s\n        idx = i\nprint(best, idx)\n","sample_in":"2 1 5 1 3 2\n3\n","sample_out":"9 2\n","needs_plot":false},{"id":"c72","t":"code","topic":"均值邻近","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个）。请先求所有数的平均值，再找出与平均值之差的绝对值最小的那个元素。输出两行：第一行是平均值，保留 2 位小数（用 `'%.2f'` 固定）；第二行是这个元素的值与它在原列表中的下标（下标从 0 开始），两者之间用一个空格分隔。若有多个元素与平均值同样接近，输出下标最小的那个。\n样例：输入 `4 9 2 7 5`，平均值为 5.40，其中 5 与平均值只差 0.4，是所有数里最接近的，它在末尾、下标为 4，因此第一行输出 `5.40`、第二行输出 `5 4`。","explain":"先用 `sum(nums) / len(nums)` 求平均值，再遍历列表比较 `abs(nums[i] - avg)`；用严格小于比较，所以并列最接近时保留下标最小（最先出现）的那个。","code":"","answer_code":"nums = list(map(int, input().split()))\navg = sum(nums) / len(nums)\nbest = 0\nfor i in range(1, len(nums)):\n    if abs(nums[i] - avg) < abs(nums[best] - avg):\n        best = i\nprint('%.2f' % avg)\nprint(nums[best], best)\n","sample_in":"4 9 2 7 5\n","sample_out":"5.40\n5 4\n","needs_plot":false},{"id":"c73","t":"code","topic":"极差方差","group":"列表与推导式","stem":"输入一行若干个整数，两两之间用一个空格分隔（个数不少于 1 个，每个数在 -1000~1000 之间）。请输出这组数的极差（最大值减最小值）与方差，两个数在同一行内用一个空格分隔，方差保留 2 位小数（用 `'%.2f'` 固定）。\n方差按“各数与平均值之差的平方的平均数”计算：先求平均值，再把每个数与平均值之差的平方求和，最后除以数据个数。\n样例：输入 `2 4 4 4 5 5 7 9`，最大值是 9、最小值是 2，极差为 7；平均值是 5，方差为 (9+1+1+1+0+0+4+16)/8 = 4.00，输出 `7 4.00`。","explain":"极差直接用 `max(nums) - min(nums)`；方差要先用 `avg = sum(nums) / len(nums)` 求平均值，再累加每个 `(x - avg) ** 2`，最后除以数据个数 n。样例的平方和 32 除以 8 正好是 4.00。","code":"","answer_code":"nums = list(map(int, input().split()))\nn = len(nums)\navg = sum(nums) / n\ntotal = 0.0\nfor x in nums:\n    total += (x - avg) ** 2\nvar = total / n\nprint(max(nums) - min(nums), '%.2f' % var)\n","sample_in":"2 4 4 4 5 5 7 9\n","sample_out":"7 4.00\n","needs_plot":false},{"id":"c74","t":"code","topic":"列表合并","group":"列表与推导式","stem":"输入两行，每行是若干个严格递增的整数，数字之间用空格分隔（每行不超过 100 个数）。把两行数合并成一个新列表，去掉重复的数字后按从小到大排序输出，数字之间用一个空格隔开，行末不要有多余空格。","explain":"`a + b` 把两行列表拼成一个列表，`set` 去掉重复元素后 `sorted` 排成升序；`set` 本身不保证顺序，所以必须再排序，最后用 `' '.join(map(str, ...))` 按空格输出。","code":"","answer_code":"a = list(map(int, input().split()))\nb = list(map(int, input().split()))\nc = sorted(set(a + b))\nprint(' '.join(map(str, c)))\n","sample_in":"1 3 5 7\n2 3 6 8\n","sample_out":"1 2 3 5 6 7 8\n","needs_plot":false},{"id":"c75","t":"code","topic":"矩阵转置","group":"列表与推导式","stem":"输入 3 行，每行 3 个整数，用空格分隔，表示一个 3×3 矩阵。输出它的转置矩阵：共 3 行，每行 3 个整数，用空格分隔，行末不要有多余空格。","explain":"转置就是行列互换：输出的第 i 行正好是原矩阵的第 i 列。`zip(*g)` 把三行中同一位置的元素打包成一个元组，直接遍历它就能按规定格式逐行打印。","code":"","answer_code":"g = [list(map(int, input().split())) for _ in range(3)]\nfor col in zip(*g):\n    print(' '.join(map(str, col)))\n","sample_in":"1 2 3\n4 5 6\n7 8 9\n","sample_out":"1 4 7\n2 5 8\n3 6 9\n","needs_plot":false},{"id":"c76","t":"code","topic":"二维表列和","group":"列表与推导式","stem":"第一行输入两个整数 n 和 m（1 ≤ n ≤ 20，1 ≤ m ≤ 20），用空格分隔，表示表格有 n 行 m 列；接下来 n 行，每行 m 个整数，用空格分隔。输出 m 个整数，依次为各列元素之和，用空格分隔，行末不要有多余空格。","explain":"列和的下标与列下标一一对应，所以用一个长度 m、初值全 0 的 `res` 累加：读到 `g[i][j]` 就加到 `res[j]`，一行扫完所有列都加过了，最后一次性输出。","code":"","answer_code":"n, m = map(int, input().split())\ng = [list(map(int, input().split())) for _ in range(n)]\nres = [0] * m\nfor row in g:\n    for j in range(m):\n        res[j] += row[j]\nprint(' '.join(map(str, res)))\n","sample_in":"3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n","sample_out":"15 18 21 24\n","needs_plot":false},{"id":"c77","t":"code","topic":"对角线求和","group":"列表与推导式","stem":"第一行输入一个整数 n（1 ≤ n ≤ 20）；接下来 n 行，每行 n 个整数，用空格分隔，构成一个 n×n 矩阵。求主对角线元素之和与副对角线元素之和，输出这两个和，两者之间用一个空格隔开。（主对角线指行下标等于列下标的那些元素；副对角线指行下标与列下标之和等于 n-1 的那些元素。）","explain":"主对角线元素是 `g[i][i]`，副对角线元素是 `g[i][n-1-i]`，两者下标互为「正反」；用同一个循环变量 i 同时累加两条对角线即可，n 为偶数时也不会重复累加同一元素。","code":"","answer_code":"n = int(input())\ng = [list(map(int, input().split())) for _ in range(n)]\nmain = second = 0\nfor i in range(n):\n    main += g[i][i]\n    second += g[i][n - 1 - i]\nprint(main, second)\n","sample_in":"3\n1 2 3\n4 5 6\n7 8 10\n","sample_out":"16 15\n","needs_plot":false},{"id":"c78","t":"code","topic":"稀疏行统计","group":"列表与推导式","stem":"第一行输入两个整数 n 和 m（1 ≤ n ≤ 50，1 ≤ m ≤ 50），用空格分隔；接下来 n 行，每行 m 个 0 或 1，用空格分隔。统计其中「全 0 行」（该行 m 个数全是 0）的情况。输出两行：第一行是这类行的个数；第二行是这些行的行号，从 0 开始、按从小到大顺序用空格分隔，如果一行都没有，第二行输出 `none`。","explain":"`all(x == 0 for x in row)` 在整行都为 0 时返回 `True`，比 `sum(row) == 0` 更直接地表达「全 0」；行号就是遍历 `range(n)` 时的 i，收集到列表里再判断是否为空决定输出行号还是 `none`。","code":"","answer_code":"n, m = map(int, input().split())\ng = [list(map(int, input().split())) for _ in range(n)]\nidx = [i for i in range(n) if all(x == 0 for x in g[i])]\nprint(len(idx))\nif idx:\n    print(' '.join(map(str, idx)))\nelse:\n    print('none')\n","sample_in":"4 3\n0 0 0\n1 0 1\n0 1 0\n0 0 0\n","sample_out":"2\n0 3\n","needs_plot":false},{"id":"c79","t":"code","topic":"多关键字排序","group":"列表与推导式","stem":"第一行输入一个整数 n（1 ≤ n ≤ 100）；接下来 n 行，每行是一条「姓名 分数」记录，姓名只含英文字母、不含空格，分数是 0~100 的整数，姓名与分数之间用一个空格分隔。按分数从高到低输出所有记录，分数相同时按姓名的字典序（升序）排列。每行输出「姓名 分数」，两个字段之间用一个空格隔开。","explain":"排序键写成元组 `(-分数, 姓名)`：分数加负号就变成「大的在前」，姓名保持默认的升序；`sort` 按元组逐项比较，第一个键相同才看第二个键，正好实现「同分按姓名升序」。","code":"","answer_code":"n = int(input())\nrows = []\nfor _ in range(n):\n    name, score = input().split()\n    rows.append((name, int(score)))\nrows.sort(key=lambda x: (-x[1], x[0]))\nfor name, score in rows:\n    print(name, score)\n","sample_in":"4\nTom 90\nAmy 95\nBob 90\nCindy 78\n","sample_out":"Amy 95\nBob 90\nTom 90\nCindy 78\n","needs_plot":false},{"id":"c80","t":"code","topic":"列表切片","group":"列表与推导式","stem":"第一行输入若干个整数，用空格分隔，个数不少于 2；第二行输入一个整数 k（0 ≤ k ≤ 100）。把列表整体向右循环移动 k 位，即移出末尾的元素回到开头（例如 `[1, 2, 3, 4, 5]` 右移 2 位得到 `[4, 5, 1, 2, 3]`）。输出移动后的列表，数字之间用一个空格隔开，行末不要有多余空格。","explain":"先让 `k % len(L)`，把「转好几整圈」的无效移动去掉，k 只会落在 0~len(L)-1 内；此时末尾 k 个元素 `L[len(L)-k:]` 挪到最前，剩下的 `L[:len(L)-k]` 原序跟在后面，两片拼接即可。","code":"","answer_code":"L = list(map(int, input().split()))\nk = int(input()) % len(L)\nres = L[len(L) - k:] + L[:len(L) - k]\nprint(' '.join(map(str, res)))\n","sample_in":"1 2 3 4 5\n2\n","sample_out":"4 5 1 2 3\n","needs_plot":false},{"id":"c81","t":"code","topic":"单峰数组","group":"列表与推导式","stem":"输入一行若干个互不相同的整数，用空格分隔，个数不少于 3，表示一个数组。若存在某个位置 i（0 < i < n-1），使得 `a[0] < a[1] < … < a[i]` 且 `a[i] > a[i+1] > … > a[n-1]`，就称该数组是「单峰数组」，输出 `Yes`；否则输出 `No`。","explain":"先用 while 循环一路爬到第一个不再上升的位置 i，它就是峰顶候选；峰顶必须是中间元素（不能是首尾），再从 i 开始检查后面是否严格下降，两关都过才是单峰。","code":"","answer_code":"a = list(map(int, input().split()))\ni = 0\nwhile i + 1 < len(a) and a[i] < a[i + 1]:\n    i += 1\nok = 0 < i < len(a) - 1\nif ok:\n    for j in range(i, len(a) - 1):\n        if a[j] <= a[j + 1]:\n            ok = False\n            break\nprint('Yes' if ok else 'No')\n","sample_in":"1 3 5 4 2\n","sample_out":"Yes\n","needs_plot":false},{"id":"c82","t":"code","topic":"旋转数组","group":"列表与推导式","stem":"输入一行互不相同的整数，用空格分隔，个数不少于 2。该数组是由一个严格递增的序列整体向右循环移动若干位得到的（移动的位数至少为 1、且小于数组长度）。请用二分查找找出数组中的最小值，输出该最小值以及它在数组中的下标（从 0 开始），两个数之间用一个空格隔开。不要直接调用 `min()` 或 `index()`。","explain":"旋转后数组由两段升序组成，最小值就是这两段的分界点。比较 `a[mid]` 与 `a[hi]`：若 `a[mid] > a[hi]`，说明 mid 还在前一段、最小值必在 mid 右边，令 `lo = mid + 1`；否则最小值在 mid 或它左边，令 `hi = mid`。区间每轮减半，最后 `lo == hi` 就是最小值下标。","code":"","answer_code":"a = list(map(int, input().split()))\nlo, hi = 0, len(a) - 1\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if a[mid] > a[hi]:\n        lo = mid + 1\n    else:\n        hi = mid\nprint(a[lo], lo)\n","sample_in":"4 5 6 7 1 2 3\n","sample_out":"1 4\n","needs_plot":false},{"id":"c83","t":"code","topic":"矩阵鞍点","group":"列表与推导式","stem":"第一行输入一个整数 n（1 ≤ n ≤ 20）；接下来 n 行，每行 n 个互不相同的整数，用空格分隔，构成一个 n×n 矩阵。若某个元素既是它所在行的最大值、又是它所在列的最小值，就称它为「鞍点」。若矩阵中存在鞍点，输出一行三个整数：鞍点的值、它的行下标、它的列下标，用空格分隔；若不存在，输出 `none`。行下标与列下标都从 0 开始。","explain":"元素互不相同时每行只有一个最大值，用 `g[i].index(max(g[i]))` 一次就定位到它在第几列；再取这一列的最小值与之比较，相等即为鞍点。因为鞍点至多一个，找到后直接 break，最后按「值 行下标 列下标」输出即可。","code":"","answer_code":"n = int(input())\ng = [list(map(int, input().split())) for _ in range(n)]\nans = None\nfor i in range(n):\n    j = g[i].index(max(g[i]))\n    if g[i][j] == min(g[r][j] for r in range(n)):\n        ans = (g[i][j], i, j)\n        break\nif ans:\n    print(ans[0], ans[1], ans[2])\nelse:\n    print('none')\n","sample_in":"3\n1 2 3\n6 5 4\n7 9 8\n","sample_out":"3 0 2\n","needs_plot":false},{"id":"c84","t":"code","topic":"字符串去重","group":"字符串","stem":"输入一行不含空格的字符串，删去其中重复出现的字符：每个字符只保留第一次出现的位置，其余出现全部删掉，并按原顺序输出剩下的字符组成的字符串。\n例如输入 `abac`，输出 `abc`。","explain":"用结果串 `res` 逐个接收原串的字符，只有 `ch not in res` 时才拼上去，后面的重复字符自然被跳过，顺序也就保住了。不能直接用 `replace` 删字符，因为它会把所有出现位置一起删掉，做不到“保留第一次”。","code":"","answer_code":"s = input()\nres = ''\nfor ch in s:\n    if ch not in res:\n        res = res + ch\nprint(res)\n","sample_in":"abacabbd\n","sample_out":"abcd\n","needs_plot":false},{"id":"c85","t":"code","topic":"切分合并","group":"字符串","stem":"输入一个 snake_case 形式的名字（只由小写字母和下划线组成，不含连续下划线），把它转成 camelCase 形式：第 1 个单词保持小写，后面每个单词的首字母改成大写，去掉全部下划线。输出转换后的名字。\n例如输入 `stu_name`，输出 `stuName`。","explain":"`split('_')` 按分隔符把名字切成单词列表，例如 `['user', 'login', 'count']`；第 1 个单词原样保留，其余单词用 `w[0].upper()` 加 `w[1:]` 拼回去。","code":"","answer_code":"s = input()\nparts = s.split('_')\nres = parts[0]\nfor w in parts[1:]:\n    res = res + w[0].upper() + w[1:]\nprint(res)\n","sample_in":"user_login_count\n","sample_out":"userLoginCount\n","needs_plot":false},{"id":"c86","t":"code","topic":"单词切分","group":"字符串","stem":"输入一行英文句子，单词之间用一个空格分隔，不含标点。输出其中最长的单词；若有多个单词长度并列最长，输出最先出现的那个。","explain":"`split()` 按空白把句子切成单词列表；遍历时用严格大于 `>` 比较，只有更长的单词才替换 `best`，长度相同的后来者不会替换，所以并列最长时留下的正是靠前的那个。","code":"","answer_code":"words = input().split()\nbest = words[0]\nfor w in words[1:]:\n    if len(w) > len(best):\n        best = w\nprint(best)\n","sample_in":"cats and dogs\n","sample_out":"cats\n","needs_plot":false},{"id":"c87","t":"code","topic":"字符串遍历","group":"字符串","stem":"输入一个 camelCase 形式的名字（只由英文字母组成，首字母小写）。把它转成 snake_case 形式：每个大写字母前面插入一个下划线，并把该字母改成小写，小写字母原样保留。输出转换后的名字。\n例如输入 `userName`，输出 `user_name`。","explain":"遍历每个字符，用 `isupper()` 判断是不是大写字母：是就先拼上下划线、再拼 `ch.lower()`，否则原样拼上。`getUserName` 中的 `U`、`N` 前都会插入下划线，得到 `get_user_name`。","code":"","answer_code":"s = input()\nres = ''\nfor ch in s:\n    if ch.isupper():\n        res = res + '_' + ch.lower()\n    else:\n        res = res + ch\nprint(res)\n","sample_in":"getUserName\n","sample_out":"get_user_name\n","needs_plot":false},{"id":"c88","t":"code","topic":"连续字符统计","group":"字符串","stem":"输入一行只含小写字母的字符串，把连续相同的字符压缩成“字符 + 次数”；次数为 1 时只写字符本身、不写数字。输出压缩后的字符串。\n例如 `aaabbc` 压缩为 `a3b2c`，`aab` 压缩为 `a2b`。","explain":"用下标 `j` 从 `i` 出发一直往后走，直到字符与 `s[i]` 不同，`j - i` 就是这一段连续字符的个数；拼好这一段后令 `i = j`，接着处理下一段，次数为 1 时按题目要求省掉数字。","code":"","answer_code":"s = input()\nres = ''\ni = 0\nn = len(s)\nwhile i < n:\n    j = i\n    while j < n and s[j] == s[i]:\n        j = j + 1\n    cnt = j - i\n    if cnt == 1:\n        res = res + s[i]\n    else:\n        res = res + s[i] + str(cnt)\n    i = j\nprint(res)\n","sample_in":"aaabbcdd\n","sample_out":"a3b2cd2\n","needs_plot":false},{"id":"c89","t":"code","topic":"数字提取","group":"字符串","stem":"输入一行文本，把其中每一段连续的数字当成一个整数提取出来（`a12b3c` 里可以提出 12 和 3 两个数）。输出提取到的整数个数与它们的和，中间用一个空格隔开；文本中一个数字也没有时输出 `0 0`。","explain":"用 `cur` 累积连续的数字字符，遇到非数字字符就把 `cur` 转成整数存进列表并清空；循环结束后还要再补存一次，否则末尾那段数字会漏掉。最后 `len(nums)` 是个数，`sum(nums)` 是和。","code":"","answer_code":"s = input()\nnums = []\ncur = ''\nfor ch in s:\n    if ch in '0123456789':\n        cur = cur + ch\n    else:\n        if cur != '':\n            nums.append(int(cur))\n            cur = ''\nif cur != '':\n    nums.append(int(cur))\nprint(len(nums), sum(nums))\n","sample_in":"订单A12共3件，合计450元\n","sample_out":"3 465\n","needs_plot":false},{"id":"c90","t":"code","topic":"括号配对","group":"字符串","stem":"输入一行只由 `(` 和 `)` 组成的字符串（可能为空行）。判断这些圆括号能否合法配对：每个 `)` 左边都要有一个还没被配对掉的 `(`，并且最后不能剩下多余的 `(`。合法输出 `YES`，否则输出 `NO`。\n例如 `()()` 输出 `YES`，`(()` 输出 `NO`。","explain":"用计数器 `cnt` 记录还没配对的左括号数：遇到 `(` 加 1，遇到 `)` 减 1；`cnt` 一旦变成负数说明右括号多了，立即判为不合法；循环结束后 `cnt` 必须回到 0，否则说明左括号多了。","code":"","answer_code":"s = input()\ncnt = 0\nok = True\nfor ch in s:\n    if ch == '(':\n        cnt = cnt + 1\n    else:\n        cnt = cnt - 1\n        if cnt < 0:\n            ok = False\n            break\nif cnt != 0:\n    ok = False\nprint('YES' if ok else 'NO')\n","sample_in":"(()())(\n","sample_out":"NO\n","needs_plot":false},{"id":"c91","t":"code","topic":"字符计数","group":"字符串","stem":"输入一行不含空格的字符串，找出其中第一个只出现一次的字符并输出；如果所有字符都出现了两次及以上，输出 `-1`。","explain":"`s.count(ch)` 数出字符 `ch` 在整串中出现的次数，从左往右找到第一个 `count` 等于 1 的字符就是答案，`swiss` 里 `s` 出现 3 次、`w` 只出现 1 次且位置最靠前。也可以用 `s.find(ch) == s.rfind(ch)` 判断某个字符是否只出现一次。","code":"","answer_code":"s = input()\nans = '-1'\nfor ch in s:\n    if s.count(ch) == 1:\n        ans = ch\n        break\nprint(ans)\n","sample_in":"swiss\n","sample_out":"w\n","needs_plot":false},{"id":"c92","t":"code","topic":"密码校验","group":"字符串","stem":"输入一行密码，按下面的顺序检查，输出第一条不满足的提示：\n1. 长度少于 8 位：输出 `长度不足`；\n2. 未同时包含大写字母和小写字母：输出 `缺少大小写`；\n3. 不包含数字：输出 `缺少数字`；\n4. 含有空格：输出 `含有空格`；\n四条规则都满足则输出 `OK`。\n例如 `abc12345` 输出 `缺少大小写`，`Abcdefgh` 输出 `缺少数字`。","explain":"`any(...)` 对整串做“存在性”判断：只要有一个字符满足条件就返回 `True`；四条规则按题目顺序用 `elif` 串起来，命中一条就结束，所以输出的正是第一条不满足的提示。","code":"","answer_code":"s = input()\nif len(s) < 8:\n    print('长度不足')\nelif not (any(c.isupper() for c in s) and any(c.islower() for c in s)):\n    print('缺少大小写')\nelif not any(c.isdigit() for c in s):\n    print('缺少数字')\nelif ' ' in s:\n    print('含有空格')\nelse:\n    print('OK')\n","sample_in":"Python2025\n","sample_out":"OK\n","needs_plot":false},{"id":"c93","t":"code","topic":"大小写转换","group":"字符串","stem":"输入一行英文句子，单词之间用一个空格分隔。把每个单词改成“首字母大写、其余字母小写”，但下面两类单词保持原样输出：含连字符 `-` 的单词；含两个相邻大写字母的单词（如 `AI`、`USA`）。输出处理后的句子，单词之间仍用一个空格分隔。\n例如 `we love AI and e-mail` 输出 `We Love AI And e-mail`。","explain":"先逐词判断是否要原样保留：出现 `-`，或存在 `w[i]`、`w[i+1]` 两个相邻的大写字母，就跳过处理；否则用 `w[0].upper() + w[1:].lower()` 只把首字母改成大写、其余转小写，最后用 `' '.join(out)` 拼回一句话。","code":"","answer_code":"words = input().split()\nout = []\nfor w in words:\n    keep = False\n    if '-' in w:\n        keep = True\n    else:\n        for i in range(len(w) - 1):\n            if w[i].isupper() and w[i + 1].isupper():\n                keep = True\n                break\n    if keep:\n        out.append(w)\n    else:\n        out.append(w[0].upper() + w[1:].lower())\nprint(' '.join(out))\n","sample_in":"the AI model is e-mail ready\n","sample_out":"The AI Model Is e-mail Ready\n","needs_plot":false},{"id":"c94","t":"code","topic":"递归数字和","group":"函数与递归","stem":"输入一个非负整数 n（约定 0 ≤ n ≤ 999999999）。编写递归函数 `digits(n)`，返回 n 的各位数字之和，并规定 `digits(0) = 0`；在主程序中读入 n，调用该函数并输出结果。\n输入格式：一行一个非负整数 n。\n输出格式：一行一个整数，表示 n 的各位数字之和。","explain":"递归式写成 `n % 10 + digits(n // 10)`：每次取出末位数字，剩下的高位继续递归，规模不断变小；`n < 10` 时直接返回 n，这个出口同时覆盖了 n = 0 的情况。","code":"","answer_code":"def digits(n):\n    if n < 10:\n        return n\n    return n % 10 + digits(n // 10)\n\nn = int(input())\nprint(digits(n))\n","sample_in":"12345\n","sample_out":"15\n","needs_plot":false},{"id":"c95","t":"code","topic":"递归反转","group":"函数与递归","stem":"输入一个不含空格的字符串 s（长度 1~30）。编写递归函数 `reverse_str(s)`，返回把 s 反转后的字符串；实现时不得使用切片 `s[::-1]`，也不得使用内置函数 `reversed()`。在主程序中读入 s，调用该函数并输出返回值。\n输入格式：一行一个不含空格的字符串 s。\n输出格式：一行，s 反转后的字符串。","explain":"递归式 `reverse_str(s[1:]) + s[0]` 表示先把除首字符外的剩余部分反转，再把首字符接到末尾；`len(s) <= 1` 时原样返回，作为递归出口。","code":"","answer_code":"def reverse_str(s):\n    if len(s) <= 1:\n        return s\n    return reverse_str(s[1:]) + s[0]\n\ns = input().strip()\nprint(reverse_str(s))\n","sample_in":"abcdef\n","sample_out":"fedcba\n","needs_plot":false},{"id":"c96","t":"code","topic":"默认参数","group":"函数与递归","stem":"编写函数 `banner(s, n=3, ch='*')`：把字符串 s 重复 n 次，相邻两次之间用一个字符 ch 连接，返回拼好的字符串。例如 `banner('ab', 2, '-')` 返回 `ab-ab`，`banner('ab')` 返回 `ab*ab*ab`。\n主程序读入一行字符串 s，再读入一行：若该行是空行，则 n 使用默认值 3；否则把该行转换成整数作为 n。最后输出 `banner(s, n)` 的返回值。\n输入格式：第一行一个不含空格的字符串 s；第二行可能为空行，也可能是一个正整数 n。\n输出格式：一行，函数的返回值。","explain":"`n` 和 `ch` 放在参数表末尾并给出默认值，调用时省略这两个实参就会自动取默认值；主程序读到空行时不做 `int()` 转换，正好让默认参数生效。","code":"","answer_code":"def banner(s, n=3, ch='*'):\n    return ch.join([s] * n)\n\ns = input().strip()\nline = input().strip()\nn = int(line) if line else 3\nprint(banner(s, n))\n","sample_in":"ab\n\n","sample_out":"ab*ab*ab\n","needs_plot":false},{"id":"c97","t":"code","topic":"递归快速幂","group":"函数与递归","stem":"输入整数 x（1 ≤ |x| ≤ 9）和整数 n（0 ≤ n ≤ 10）。编写递归函数 `power(x, n)`，用快速幂的思想计算 x 的 n 次方：n 为偶数时先求出 `power(x, n // 2)` 并把它平方，n 为奇数时先求出 `power(x, n - 1)` 再乘 x，且规定 `power(x, 0) = 1`。（n 为偶数时要把 `power(x, n // 2)` 的结果先存入变量，再平方，避免同一个子问题算两遍。）\n在主程序中读入 x 和 n（同一行，空格分隔），输出 `power(x, n)`。\n输入格式：一行两个整数 x、n，用空格分隔。\n输出格式：一行一个整数。","explain":"把指数折半再平方，每层只保留一个子问题，递归深度从 n 降到 log n 量级；奇偶分开写保证指数一路减小，最后一定落到 `power(x, 0) = 1`。","code":"","answer_code":"def power(x, n):\n    if n == 0:\n        return 1\n    if n % 2 == 1:\n        return power(x, n - 1) * x\n    half = power(x, n // 2)\n    return half * half\n\nx, n = map(int, input().split())\nprint(power(x, n))\n","sample_in":"2 10\n","sample_out":"1024\n","needs_plot":false},{"id":"c98","t":"code","topic":"递归公约数","group":"函数与递归","stem":"编写递归函数 `gcd(a, b)`，用辗转相除法返回 a 与 b 的最大公约数，并规定 `gcd(a, 0) = a`。\n主程序读入三个正整数（同一行，空格分隔），先求前两个数的最大公约数，再把结果与第三个数求一次最大公约数，最后输出这三个数的最大公约数。\n输入格式：一行三个正整数 a、b、c（1 ≤ a, b, c ≤ 1000），用空格分隔。\n输出格式：一行一个整数。","explain":"辗转相除法的递归式是 `gcd(a, b) = gcd(b, a % b)`，余数为 0 时另一个数就是最大公约数；三个数的最大公约数可以用 `gcd(gcd(a, b), c)` 两次调用求出，这是最大公约数满足的结合性质。","code":"","answer_code":"def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\nnums = list(map(int, input().split()))\nprint(gcd(gcd(nums[0], nums[1]), nums[2]))\n","sample_in":"12 18 24\n","sample_out":"6\n","needs_plot":false},{"id":"c99","t":"code","topic":"递归汉诺塔","group":"函数与递归","stem":"三根柱子 A、B、C，A 柱上按“小盘在上、大盘在下”叠着 n 个圆盘，要把它们全部移到 C 柱：每次只能移动一个圆盘，且任何时刻大盘都不能压在小盘上。\n编写递归函数 `hanoi(n)`，返回搬完 n 个圆盘所需的最少步数（规定 `hanoi(1) = 1`）。主程序读入 n（1 ≤ n ≤ 30），输出 `hanoi(n)` 的值。\n输入格式：一行一个正整数 n。\n输出格式：一行一个整数，即最少移动步数。","explain":"把上面 n-1 个盘先移到 B 柱要 `hanoi(n-1)` 步，把最大的盘移到 C 柱要 1 步，再把那 n-1 个盘从 B 柱移到 C 柱又要 `hanoi(n-1)` 步，因此 `hanoi(n) = 2 * hanoi(n-1) + 1`，n = 1 时只需 1 步。","code":"","answer_code":"def hanoi(n):\n    if n == 1:\n        return 1\n    return 2 * hanoi(n - 1) + 1\n\nn = int(input())\nprint(hanoi(n))\n","sample_in":"10\n","sample_out":"1023\n","needs_plot":false},{"id":"c100","t":"code","topic":"函数分解","group":"函数与递归","stem":"编写两个函数组合使用。`is_leap(y)` 判断年份 y 是否为闰年：能被 4 整除但不能被 100 整除，或者能被 400 整除，是则返回 `True`，否则返回 `False`。`days(y, m)` 返回 y 年 m 月的天数：2 月闰年 29 天、平年 28 天，4、6、9、11 月 30 天，其余月份 31 天；其中 2 月的天数必须调用 `is_leap` 来判断。\n主程序读入年份和月份（同一行，空格分隔），输出 `days(y, m)` 的返回值。\n输入格式：一行两个整数 y、m（1600 ≤ y ≤ 9999，1 ≤ m ≤ 12），用空格分隔。\n输出格式：一行一个整数。","explain":"把“判断闰年”单独封装成一个只返回真假值的函数，`days` 需要时直接调用它，每个函数只负责一件事；以后闰年规则变了只改 `is_leap`，不用改求天数的代码，这正是模块化的好处。","code":"","answer_code":"def is_leap(y):\n    return (y % 4 == 0 and y % 100 != 0) or y % 400 == 0\n\ndef days(y, m):\n    if m == 2:\n        if is_leap(y):\n            return 29\n        return 28\n    if m in (4, 6, 9, 11):\n        return 30\n    return 31\n\ny, m = map(int, input().split())\nprint(days(y, m))\n","sample_in":"2024 2\n","sample_out":"29\n","needs_plot":false},{"id":"c101","t":"code","topic":"函数作参数","group":"函数与递归","stem":"编写通用函数 `apply(f, x, n)`：把一元函数 f 连续作用在 x 上 n 次并返回结果，即返回 `f(f(...f(x)))`（共 n 层），并规定 n = 0 时直接返回 x。另外编写两个函数：`double(x)` 返回 2x，`plus3(x)` 返回 x + 3。\n主程序读入 x、n 与编号 k：k 为 1 时把 `double` 作为 f 传入 apply，k 为 2 时把 `plus3` 作为 f 传入 apply，最后输出 apply 的返回值。\n输入格式：第一行两个整数 x、n（0 ≤ x ≤ 100，0 ≤ n ≤ 10），用空格分隔；第二行一个整数 k（1 或 2）。\n输出格式：一行一个整数。","explain":"函数名和普通对象一样能作为实参传递，`apply` 内部只通过形参 f 去调用，不需要知道具体是哪个函数，所以同一个 apply 能处理各种变换；n = 0 时循环一次也不执行，正好返回原值 x。","code":"","answer_code":"def double(x):\n    return 2 * x\n\ndef plus3(x):\n    return x + 3\n\ndef apply(f, x, n):\n    for _ in range(n):\n        x = f(x)\n    return x\n\nx, n = map(int, input().split())\nk = int(input())\nf = double if k == 1 else plus3\nprint(apply(f, x, n))\n","sample_in":"3 4\n1\n","sample_out":"48\n","needs_plot":false},{"id":"c102","t":"code","topic":"阿克曼函数","group":"函数与递归","stem":"Ackermann 函数按下面的规则定义：A(0, n) = n + 1；A(m, 0) = A(m - 1, 1)；当 m > 0 且 n > 0 时 A(m, n) = A(m - 1, A(m, n - 1))。\n编写递归函数 `ackermann(m, n)` 计算 A(m, n)。主程序读入 m 和 n（同一行，空格分隔，约定 0 ≤ m ≤ 2、0 ≤ n ≤ 5），输出 A(m, n)。\n输入格式：一行两个整数 m、n，用空格分隔。\n输出格式：一行一个整数。","explain":"三条规则分别对应三种情况，先判断 m 是否为 0、n 是否为 0，剩下的才是一般情形；一般情形里嵌套调用了自身，内层 `ackermann(m, n - 1)` 的结果还要作为外层调用的第二个实参，所以必须写完这一层才返回。","code":"","answer_code":"def ackermann(m, n):\n    if m == 0:\n        return n + 1\n    if n == 0:\n        return ackermann(m - 1, 1)\n    return ackermann(m - 1, ackermann(m, n - 1))\n\nm, n = map(int, input().split())\nprint(ackermann(m, n))\n","sample_in":"2 5\n","sample_out":"13\n","needs_plot":false},{"id":"c103","t":"code","topic":"整数拆分","group":"函数与递归","stem":"把一个正整数 n 写成若干个正整数之和（不计加数的顺序），称为 n 的一种拆分。例如 n = 4 共有 5 种拆分：4、3+1、2+2、2+1+1、1+1+1+1。\n编写递归函数 `ways(n, m)`，返回把 n 拆分成每个加数都不超过 m 的方案数，递推规则为：n = 0 时返回 1；n < 0 或 m = 0 时返回 0；其余情况返回 `ways(n, m - 1) + ways(n - m, m)`。\n主程序读入 n（1 ≤ n ≤ 20），输出 `ways(n, n)`。\n输入格式：一行一个正整数 n（1 ≤ n ≤ 20）。\n输出格式：一行一个整数，即拆分方案数。","explain":"`ways(n, m - 1)` 统计一个 m 都不用的拆法，`ways(n - m, m)` 统计至少用一个 m 的拆法，两类互不重叠、合起来正好是全部方案；n 减到 0 说明刚好拆完，算一种方案返回 1，n 减成负数或没有可用的加数则返回 0。","code":"","answer_code":"def ways(n, m):\n    if n == 0:\n        return 1\n    if n < 0 or m == 0:\n        return 0\n    return ways(n, m - 1) + ways(n - m, m)\n\nn = int(input())\nprint(ways(n, n))\n","sample_in":"10\n","sample_out":"42\n","needs_plot":false},{"id":"c104","t":"code","topic":"十进制转任意进制","group":"进制与存储","stem":"输入两行：第一行是一个十进制非负整数 n（0 ≤ n ≤ 10^9），第二行是目标进制 base（2 ≤ base ≤ 16）。\n输出 n 在 base 进制下的表示，占一行：大于 9 的数字用大写字母 A~F 表示，不加任何前缀，也不保留多余的前导 0；n 为 0 时输出 0。\n例如 n = 255、base = 16 时，输出 `FF`。","explain":"反复用 n % base 取出最低位、用 n // base 去掉最低位，把每一位倒着拼起来就是结果；10~15 靠 `0123456789ABCDEF` 这张表映射成 A~F。","code":"","answer_code":"n = int(input())\nbase = int(input())\ndigits = \"0123456789ABCDEF\"\nif n == 0:\n    print(\"0\")\nelse:\n    s = \"\"\n    while n > 0:\n        s = digits[n % base] + s\n        n = n // base\n    print(s)\n","sample_in":"255\n16\n","sample_out":"FF\n","needs_plot":false},{"id":"c105","t":"code","topic":"任意进制转十进制","group":"进制与存储","stem":"输入两行：第一行是进制 base（2 ≤ base ≤ 16），第二行是一个该进制下的正整数串 s（长度不超过 12，只含 0~9 和 A~F 或 a~f，不带 0x、0b 之类的前缀，且首位不为 0）。\n输出 s 对应的十进制值，占一行。\n例如 base = 16、s = `1A3F` 时，输出 `6719`。","explain":"从左到右扫描，每读一位先让结果乘以 base，再加上这一位的数值，相当于按位权累加；字母 A~F 用 `ord(ch) - ord('A') + 10` 折算成 10~15。","code":"","answer_code":"base = int(input())\ns = input().strip().upper()\nvalue = 0\nfor ch in s:\n    if \"0\" <= ch <= \"9\":\n        d = ord(ch) - ord(\"0\")\n    else:\n        d = ord(ch) - ord(\"A\") + 10\n    value = value * base + d\nprint(value)\n","sample_in":"16\n1A3F\n","sample_out":"6719\n","needs_plot":false},{"id":"c106","t":"code","topic":"二进制转十六进制","group":"进制与存储","stem":"输入一行只含 `0`、`1` 的字符串 s（长度 1~100），表示一个二进制数。\n先把 s 左侧补 `0`，使长度成为 4 的倍数，再每 4 位一组换成 1 位十六进制数字（10~15 写成大写 A~F），输出得到的十六进制串：最高位不保留多余的前导 0，若整个数为 0 则输出 `0`。\n例如 s = `1010111101` 时，左侧补两个 0 后分组为 0010、1011、1101，输出 `2BD`。","explain":"二进制每 4 位正好对应 1 位十六进制，所以关键是把长度补齐到 4 的倍数，否则位权对不齐；每组 4 位按 8、4、2、1 求值即得一位十六进制数。","code":"","answer_code":"s = input().strip()\npad = (4 - len(s) % 4) % 4\ns = \"0\" * pad + s\ndigits = \"0123456789ABCDEF\"\nout = \"\"\nfor i in range(0, len(s), 4):\n    out = out + digits[int(s[i:i + 4], 2)]\nout = out.lstrip(\"0\")\nif out == \"\":\n    out = \"0\"\nprint(out)\n","sample_in":"1010111101\n","sample_out":"2BD\n","needs_plot":false},{"id":"c107","t":"code","topic":"二进制位计数","group":"进制与存储","stem":"输入一个非负整数 n（0 ≤ n ≤ 10^18），输出 n 的二进制表示中 `1` 的个数，占一行；n 为 0 时输出 0。\n例如 n = 1000，它的二进制是 `1111101000`，共有 6 个 1，输出 `6`。","explain":"`n % 2` 得到当前最低位，`n // 2` 把整体右移一位，反复直到 n 为 0，统计余数为 1 的次数即可；也可以直接写 `bin(n).count('1')`。","code":"","answer_code":"n = int(input())\ncount = 0\nwhile n > 0:\n    if n % 2 == 1:\n        count = count + 1\n    n = n // 2\nprint(count)\n","sample_in":"1000\n","sample_out":"6\n","needs_plot":false},{"id":"c108","t":"code","topic":"回文判断","group":"进制与存储","stem":"输入一行只含 `0`、`1` 的字符串 s（长度 1~100），判断它是否是回文串（正着读与倒着读完全相同）。\n是则输出 `YES`，否则输出 `NO`，占一行，字母大写。\n例如 `110010011` 是回文串，输出 `YES`；`1010` 不是回文串，输出 `NO`。","explain":"切片 `s[::-1]` 取逆序串，再与原串比较是否相等即可；也可以首尾双指针逐位比较。","code":"","answer_code":"s = input().strip()\nif s == s[::-1]:\n    print(\"YES\")\nelse:\n    print(\"NO\")\n","sample_in":"110010011\n","sample_out":"YES\n","needs_plot":false},{"id":"c109","t":"code","topic":"八进制转十六进制","group":"进制与存储","stem":"输入两行：第一行是一个八进制串（只含 0~7，长度不超过 30，不带前缀），第二行是一个十六进制串（只含 0~9 和大写 A~F，长度不超过 30，不带前缀）。\n输出两行：第一行是第一个串对应的十六进制形式（大写、不带前缀、不保留多余前导 0）；第二行是第二个串对应的八进制形式（不带前缀、不保留多余前导 0）。\n例如输入 `777` 与 `1FF`，两行依次输出 `1FF` 与 `777`。","explain":"`int(s, 8)` 与 `int(s, 16)` 把字符串按对应进制读成整数，再用 `format(x, 'X')`、`format(x, 'o')` 转成目标进制的字符串，两组互转就都完成了。","code":"","answer_code":"oct_s = input().strip()\nhex_s = input().strip().upper()\nprint(format(int(oct_s, 8), \"X\"))\nprint(format(int(hex_s, 16), \"o\"))\n","sample_in":"777\n1FF\n","sample_out":"1FF\n777\n","needs_plot":false},{"id":"c110","t":"code","topic":"ASCII编码","group":"字符编码与凯撒","stem":"输入两行：第一行是一个字符串 s（只含可打印 ASCII 字符，不含空格，长度不超过 100）；第二行是若干个用空格分隔的整数（每个都在 32~126 之间，个数不超过 100），每个整数代表一个字符的 ASCII 码。\n输出两行：第一行是 s 中每个字符的 ASCII 码，用单个空格分隔；第二行是第二行各整数对应的字符依次拼接成的字符串。\n例如 s = `Ab1`、码为 `72 105 33` 时，输出 `65 98 49` 和 `Hi!`。","explain":"`ord(ch)` 把字符换成码，`chr(code)` 把码换回字符；`split()` 按空白切分整数串，`join` 把码表或字符列表重新拼成一行。","code":"","answer_code":"s = input().strip()\ncodes = input().split()\nprint(\" \".join(str(ord(ch)) for ch in s))\nprint(\"\".join(chr(int(c)) for c in codes))\n","sample_in":"Ab1\n72 105 33\n","sample_out":"65 98 49\nHi!\n","needs_plot":false},{"id":"c111","t":"code","topic":"异或加密","group":"字符编码与凯撒","stem":"输入两行：第一行是一个字符串 s（只含可打印 ASCII 字符，不含空格，长度不超过 60）；第二行是整数 key（1 ≤ key ≤ 127）。\n把 s 中每个字符的 ASCII 码与 key 做按位异或，结果用两位大写十六进制表示（不足两位时左侧补 0），用单个空格分隔，输出一行。\n例如 s = `AB`、key = 7 时：0x41 ^ 0x07 = 0x46，0x42 ^ 0x07 = 0x45，输出 `46 45`。","explain":"`ord(ch) ^ key` 完成按位异或，`format(v, '02X')` 保证结果是两位大写十六进制；异或可逆，用同一个 key 再异或一次就还原成原文。","code":"","answer_code":"s = input().strip()\nkey = int(input())\nprint(\" \".join(format(ord(ch) ^ key, \"02X\") for ch in s))\n","sample_in":"Python\n15\n","sample_out":"5F 76 7B 67 60 61\n","needs_plot":false},{"id":"c112","t":"code","topic":"校验位","group":"进制与存储","stem":"18 位身份证号的最后一位是校验位，前 17 位是数字（18 位学号也用同一套算法）。校验位的算法：前 17 位数字从左到右依次乘以加权因子 7、9、10、5、8、4、2、1、6、3、7、9、10、5、8、4、2，求和得 S，令 r = S % 11，再在字符串 `10X98765432` 中取下标为 r 的字符作为校验位（下标从 0 开始，如 r = 0 取 `1`，r = 2 取 `X`）。\n输入一行恰好 17 位数字（只含 0~9），输出应填在第 18 位上的校验位字符，占一行。\n例如前 17 位为 `11010519491231002` 时，输出 `X`。","explain":"用两个等长列表分别存 17 个数字和 17 个加权因子，循环累加乘积即可；对 11 取模把结果压到 0~10，映射表里 X 用来占住余数为 2 的那一格。","code":"","answer_code":"sn = input().strip()\nweights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]\ntable = \"10X98765432\"\ntotal = 0\nfor i in range(17):\n    total = total + int(sn[i]) * weights[i]\nprint(table[total % 11])\n","sample_in":"11010519491231002\n","sample_out":"X\n","needs_plot":false},{"id":"c113","t":"code","topic":"RGB与十六进制","group":"进制与存储","stem":"第一行输入整数 n（1 ≤ n ≤ 100），表示颜色个数；随后 n 行，每行是一个颜色值，形式为 `#RRGGBB`（6 位十六进制，字母大小写均可）或 `r,g,b`（三个 0~255 的整数，逗号分隔、逗号两边不带空格）。\n对每个颜色输出一行：若该行是 `#RRGGBB` 形式，输出对应的 `r g b`（三个十进制数，用单个空格分隔）；若该行是 `r,g,b` 形式，输出对应的 `#RRGGBB`（字母一律大写，每个通道固定两位，不足时左侧补 0）。\n例如 `#1A2B3C` 输出 `26 43 60`，`255,0,16` 输出 `#FF0010`。","explain":"`#RRGGBB` 里每 2 位字符就是一路通道的十六进制值，`int(h[0:2], 16)` 可逐段取出；反向用 `'#%02X%02X%02X'` 格式化，`02X` 保证大写且不足两位时补 0，最后别漏掉逗号分隔这一种输入形式。","code":"","answer_code":"n = int(input())\nfor _ in range(n):\n    line = input().strip()\n    if line[0] == \"#\":\n        h = line[1:]\n        r = int(h[0:2], 16)\n        g = int(h[2:4], 16)\n        b = int(h[4:6], 16)\n        print(r, g, b)\n    else:\n        parts = line.split(\",\")\n        r = int(parts[0])\n        g = int(parts[1])\n        b = int(parts[2])\n        print(\"#%02X%02X%02X\" % (r, g, b))\n","sample_in":"3\n#1A2B3C\n255,0,16\n#00ff7f\n","sample_out":"26 43 60\n#FF0010\n0 255 127\n","needs_plot":false}]}</script>
+<script>/* Python 程序设计 · 刷题（第 3—9 讲）
+ * 纯前端、离线、无依赖。数据来自页面内嵌 JSON（构建脚本注入）。
+ * 判分范围：单选 / 判断 / 填空（自动）、程序阅读（按输出自动比对）、
+ *           编程题（对照参考答案自评，计入总分）。
+ */
+(function (global) {
+  'use strict';
+
+  var doc = (typeof document !== 'undefined') ? document : null;
+
+  /* ------------------------------------------------------------ data */
+  function loadData() {
+    if (global.__QUIZ_DATA__) return global.__QUIZ_DATA__;
+    var el = doc.getElementById('quiz-data');
+    return JSON.parse(el.textContent);
+  }
+
+  var Q = loadData();
+  var ALL = Q.questions || [];
+  var BY_ID = {};
+  ALL.forEach(function (q) { BY_ID[q.id] = q; });
+
+  var CODE_ONLY = !!(Q.meta && Q.meta.codeOnly);
+  var W = { single: 2, judge: 1, fill: 2, read: 4, code: 10 };
+  var TN = { single: '单项选择', judge: '判断', fill: '填空', read: '程序阅读', code: '编程' };
+  var ORDER = ['single', 'judge', 'fill', 'read', 'code'];
+  var BY_TYPE = {};
+  ORDER.forEach(function (t) { BY_TYPE[t] = ALL.filter(function (q) { return q.t === t; }); });
+
+  /* ----------------------------------------------------------- utils */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+  }
+  function fmtLen(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    if (sec < 60) return sec + ' 秒';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ' 分' + (s ? ' ' + s + ' 秒' : '');
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+
+  /* ------------------------------------------------------ code render */
+  var TOKEN = /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|#[^\n]*|\b\d+\.?\d*\b|[A-Za-z_]\w*|\s+|.)/g;
+  var KW = ('False None True and as assert async await break class continue def del '
+    + 'elif else except finally for from global if import in is lambda nonlocal not '
+    + 'or pass raise return try while with yield match case').split(' ').reduce(function (o, k) { o[k] = 1; return o; }, {});
+
+  function hi(code) {
+    var out = '', m;
+    TOKEN.lastIndex = 0;
+    code = String(code == null ? '' : code);
+    while ((m = TOKEN.exec(code))) {
+      var t = m[0];
+      if (t.charAt(0) === '#') out += '<span class="tok-com">' + esc(t) + '</span>';
+      else if (t.charAt(0) === '"' || t.charAt(0) === "'") out += '<span class="tok-str">' + esc(t) + '</span>';
+      else if (/^\d/.test(t)) out += '<span class="tok-num">' + esc(t) + '</span>';
+      else if (/^[A-Za-z_]\w*$/.test(t) && KW[t]) out += '<span class="tok-kw">' + esc(t) + '</span>';
+      else out += esc(t);
+    }
+    return out;
+  }
+
+  function spanify(seg) {
+    var s = esc(seg);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    s = s.replace(/%%([^%]+)%%/g, '<span class="red">$1</span>');
+    s = s.replace(/==([^=]+)==/g, '<span class="hl">$1</span>');
+    return s;
+  }
+
+  function inlineHtml(text) {
+    var parts = String(text == null ? '' : text).split('`');
+    var out = '';
+    for (var k = 0; k < parts.length; k++) {
+      if (k % 2 === 1) out += '<code class="inl">' + esc(parts[k]) + '</code>';
+      else out += spanify(parts[k]);
+    }
+    return out;
+  }
+
+  /* text with optional blanks; onBlank(idx) -> html */
+  function richHtml(text, onBlank) {
+    var pieces = String(text == null ? '' : text).split(/(_{3,})/);
+    var out = '', bi = 0;
+    for (var i = 0; i < pieces.length; i++) {
+      if (/^_{3,}$/.test(pieces[i])) out += onBlank ? onBlank(bi++) : '<span class="muted">＿＿＿＿</span>';
+      else out += inlineHtml(pieces[i]);
+    }
+    return out;
+  }
+
+  function paraHtml(text, onBlank) {
+    var blocks = String(text == null ? '' : text).split(/\n{2,}/);
+    var out = '';
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i].trim();
+      if (b) out += '<p>' + richHtml(b.replace(/\n/g, ' '), onBlank) + '</p>';
+    }
+    return out;
+  }
+
+  /* stem: ```fenced code``` + paragraphs */
+  function stemHtml(q, onBlank) {
+    var src = String(q.stem == null ? '' : q.stem);
+    var re = /```[^\n]*\n([\s\S]*?)```/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += paraHtml(src.slice(last, m.index), onBlank);
+      out += '<pre>' + hi(m[1].replace(/\n$/, '')) + '</pre>';
+      last = m.index + m[0].length;
+    }
+    out += paraHtml(src.slice(last), onBlank);
+    return out;
+  }
+
+  function codeHtml(q) {
+    return q.code ? '<pre>' + hi(q.code) + '</pre>' : '';
+  }
+
+  /* -------------------------------------------------------- normalise */
+  function normFill(s) {
+    s = String(s == null ? '' : s);
+    s = s.replace(/[`"'“”‘’]/g, '');
+    s = s.replace(/\s+/g, '');
+    s = s.replace(/（/g, '(').replace(/）/g, ')')
+      .replace(/，/g, ',').replace(/。/g, '.').replace(/：/g, ':')
+      .replace(/；/g, ';').replace(/＝/g, '=').replace(/／/g, '/');
+    return s.toLowerCase();
+  }
+
+  function normOut(s) {
+    s = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+    var lines = s.split('\n').map(function (l) { return l.replace(/[ \t]+$/, ''); });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    while (lines.length && lines[0] === '') lines.shift();
+    return lines.join('\n');
+  }
+
+  function fillAlternatives(ans) {
+    return String(ans == null ? '' : ans).replace(/`/g, '')
+      .split(/[／\/、]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function fillRight(user, ans) {
+    var u = normFill(user);
+    if (!u) return false;
+    if (normFill(ans) === u) return true;          // 先整体比对
+    var alts = fillAlternatives(ans);
+    for (var i = 0; i < alts.length; i++) {
+      if (normFill(alts[i]) === u) return true;
+    }
+    return false;
+  }
+
+  function blankCount(q) { return (String(q.stem || '').match(/_{3,}/g) || []).length; }
+
+  /* --------------------------------------------------------- grading */
+  function gradeOf(q) {
+    var r = S.resp[q.id];
+    if (q.t === 'single' || q.t === 'judge') return { graded: true, right: r === q.answer };
+    if (q.t === 'fill') {
+      var n = Math.max(1, (q.answer || []).length);
+      var arr = Array.isArray(r) ? r : [];
+      for (var i = 0; i < n; i++) {
+        if (!fillRight(arr[i], (q.answer || [])[i])) return { graded: true, right: false };
+      }
+      return { graded: true, right: true };
+    }
+    if (q.t === 'read') {
+      var u = normOut(r || '');
+      return { graded: true, right: u !== '' && u === normOut(q.answer) };
+    }
+    return { graded: false, right: false };
+  }
+
+  function answered(q) {
+    var r = S.resp[q.id];
+    if (r == null) return false;
+    if (q.t === 'fill') return Array.isArray(r) && r.some(function (x) { return String(x || '').trim() !== ''; });
+    if (q.t === 'read' || q.t === 'code') return String(r || '').trim() !== '';
+    return String(r).length > 0;
+  }
+
+  /* --------------------------------------------------------- storage */
+  var KEY = 'pyquiz.v1', SKEY = 'pyquiz.session';
+  function blankDB() { return { wrong: {}, fav: {}, history: [], topics: {} }; }
+  function readJSON(k) {
+    try { var v = global.localStorage && global.localStorage.getItem(k); return v ? JSON.parse(v) : null; }
+    catch (e) { return null; }
+  }
+  function writeJSON(k, v) {
+    try { if (global.localStorage) global.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ }
+  }
+  function removeKey(k) { try { if (global.localStorage) global.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+
+  var db = readJSON(KEY) || blankDB();
+  db.wrong = db.wrong || {}; db.fav = db.fav || {}; db.history = db.history || []; db.topics = db.topics || {};
+  function saveDB() { writeJSON(KEY, db); }
+  function saveSession() {
+    if (S.view !== 'session' || S.submitted) return;
+    writeJSON(SKEY, {
+      mode: S.mode, title: S.title, ids: S.qs.map(function (q) { return q.id; }),
+      resp: S.resp, self: S.self, graded: S.graded, idx: S.idx,
+      elapsed: S.elapsed, limit: S.limit, remaining: S.remaining
+    });
+  }
+  function clearSession() { removeKey(SKEY); }
+
+  /* ----------------------------------------------------------- state */
+  var S = {
+    view: 'home', mode: 'practice', title: '', qs: [], resp: {}, self: {},
+    graded: {}, idx: 0, elapsed: 0, limit: 0, remaining: 0, paused: false,
+    submitted: false, result: null, filterTopics: [], startedAt: 0
+  };
+  global.PYQUIZ = { S: S, Q: Q, db: db };
+
+  /* ------------------------------------------------------------ timer */
+  var tickId = null;
+  function stopTimer() { if (tickId) { clearInterval(tickId); tickId = null; } }
+  function startTimer() {
+    stopTimer();
+    tickId = setInterval(tick, 1000);
+    if (global.__NO_AUTO_TICK__) stopTimer();
+  }
+  function tick() {
+    if (S.view !== 'session' || S.paused || S.submitted) return;
+    S.elapsed++;
+    if (S.limit) {
+      S.remaining--;
+      if (S.remaining <= 0) { S.remaining = 0; paintTimer(); submit(true); return; }
+    }
+    paintTimer();
+    if (S.elapsed % 5 === 0) saveSession();
+  }
+
+  /* ------------------------------------------------------- selection */
+  function allQuestions() { return ALL.slice(); }
+  function topicQuestions(names) {
+    var set = {};
+    names.forEach(function (n) { set[n] = 1; });
+    return ALL.filter(function (q) { return set[q.group || q.topic]; });
+  }
+  function randomQuestions(n) { return shuffle(ALL).slice(0, Math.min(n, ALL.length)); }
+  function examQuestions() {
+    var plan = { single: 20, judge: 10, fill: 10, read: 5, code: 5 };
+    var out = [];
+    ORDER.forEach(function (t) {
+      var pool = BY_TYPE[t] || [];
+      out = out.concat(shuffle(pool).slice(0, Math.min(plan[t], pool.length)));
+    });
+    return shuffle(out);
+  }
+  function wrongQuestions() {
+    var ids = Object.keys(db.wrong).filter(function (id) { return BY_ID[id]; });
+    if (!ids.length) return [];
+    ids.sort(function (a, b) { return (db.wrong[b] || 0) - (db.wrong[a] || 0); });
+    return ids.map(function (id) { return BY_ID[id]; });
+  }
+
+  /* --------------------------------------------------------- actions */
+  function startSession(opts) {
+    S.view = 'session'; S.mode = opts.mode; S.title = opts.title;
+    S.qs = opts.qs; S.resp = {}; S.self = {}; S.graded = {}; S.idx = 0;
+    S.elapsed = 0; S.limit = opts.limit || 0; S.remaining = opts.limit || 0;
+    S.paused = false; S.submitted = false; S.result = null; S.startedAt = Date.now();
+    startTimer(); render(); saveSession();
+    scrollTop();
+  }
+
+  function goHome() {
+    if (S.view === 'session' && !S.submitted && S.qs.length) {
+      if (!global.confirm || global.confirm('退出本次练习？进度会保留，可从首页继续。')) {
+        stopTimer(); S.view = 'home'; render(); scrollTop();
+        return;
+      }
+      return;
+    }
+    stopTimer(); S.view = 'home'; render(); scrollTop();
+  }
+
+  function setResp(id, v) { S.resp[id] = v; saveSession(); }
+
+  function choose(val) {
+    var q = S.qs[S.idx];
+    if (q.t === 'code') return;
+    setResp(q.id, val);
+    if (S.mode === 'practice' && (q.t === 'single' || q.t === 'judge')) check();
+    else render();
+  }
+
+  function check() {
+    var q = S.qs[S.idx];
+    if (!answered(q)) { toast('先作答再判分'); return; }
+    var g = gradeOf(q);
+    if (!g.graded) { S.graded[q.id] = { manual: true }; }
+    else S.graded[q.id] = { right: g.right };
+    saveSession(); render();
+  }
+
+  function selfGrade(v) {
+    var q = S.qs[S.idx];
+    S.self[q.id] = v;
+    S.graded[q.id] = { right: v >= 1, manual: true };
+    saveSession(); render();
+  }
+
+  function selfGradeResult(id, v) {
+    S.self[id] = v;
+    saveDB();
+    computeResult(false);
+    render();
+  }
+
+  function next() { if (S.idx < S.qs.length - 1) { S.idx++; saveSession(); render(); scrollTop(); } }
+  function prev() { if (S.idx > 0) { S.idx--; saveSession(); render(); scrollTop(); } }
+  function jump(i) { if (i >= 0 && i < S.qs.length) { S.idx = i; saveSession(); render(); scrollTop(); } }
+
+  function toggleFav() {
+    var q = S.qs[S.idx];
+    if (db.fav[q.id]) delete db.fav[q.id]; else db.fav[q.id] = 1;
+    saveDB(); render();
+  }
+
+  function buildResult() {
+    var res = {
+      rows: [], score: 0, total: 0, autoRight: 0, autoN: 0, manual: 0,
+      seconds: S.elapsed, byType: {}, wrong: []
+    };
+    ORDER.forEach(function (t) { res.byType[t] = { n: 0, right: 0, score: 0, total: 0 }; });
+    S.qs.forEach(function (q) {
+      var w = W[q.t], bt = res.byType[q.t];
+      bt.n++; bt.total += w; res.total += w;
+      if (q.t === 'code') {
+        var v = S.self[q.id];
+        var st = (v == null) ? 'na' : (v >= 1 ? 'ok' : (v > 0 ? 'part' : 'no'));
+        if (v == null) res.manual++;
+        res.score += w * (v || 0); bt.score += w * (v || 0);
+        if (v >= 1) bt.right++;
+        res.rows.push({ q: q, status: st, v: v });
+        return;
+      }
+      var g = gradeOf(q);
+      res.autoN++;
+      if (g.right) {
+        res.autoRight++; res.score += w; bt.score += w; bt.right++;
+        res.rows.push({ q: q, status: 'ok' });
+      } else {
+        res.wrong.push(q.id);
+        res.rows.push({ q: q, status: 'no' });
+      }
+    });
+    return res;
+  }
+
+  function computeResult(persist) {
+    var res = buildResult();
+    if (persist) {
+      res.wrong.forEach(function (id) { db.wrong[id] = (db.wrong[id] || 0) + 1; });
+      S.qs.forEach(function (q) {
+        if (!q.topic) return;
+        var e = db.topics[q.topic] || (db.topics[q.topic] = { n: 0, right: 0 });
+        e.n++;
+        if (isRight(q)) e.right++;
+      });
+      db.history.push({
+        ts: Date.now(), mode: S.mode, title: S.title, n: S.qs.length,
+        score: Math.round(res.score), total: res.total,
+        autoRight: res.autoRight, autoN: res.autoN, sec: res.seconds
+      });
+      if (db.history.length > 80) db.history = db.history.slice(-80);
+      saveDB(); clearSession();
+    }
+    S.result = res;
+    return res;
+  }
+
+  function isRight(q) {
+    if (q.t === 'code') { var v = S.self[q.id]; return v != null && v >= 1; }
+    return gradeOf(q).right;
+  }
+
+  function submit(auto) {
+    if (S.submitted) return;
+    S.submitted = true; stopTimer();
+    S.view = 'result';
+    computeResult(true);
+    render(); scrollTop();
+    if (auto) toast('时间到，已自动交卷');
+  }
+
+  /* ---------------------------------------------------------- helpers */
+  function toast(msg) {
+    if (!doc) return;
+    var t = doc.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.className = 'toast show';
+    setTimeout(function () { t.className = 'toast'; }, 1600);
+  }
+  function scrollTop() {
+    if (global.scrollTo) { try { global.scrollTo(0, 0); } catch (e) { /* ignore */ } }
+  }
+
+  function answerText(q) {
+    if (q.t === 'single') {
+      var idx = 'ABCD'.indexOf(String(q.answer).toUpperCase());
+      var opt = (q.options || [])[idx] || '';
+      return '<b>' + esc(q.answer) + '</b>　' + inlineHtml(opt);
+    }
+    if (q.t === 'judge') return '<b>' + esc(q.answer) + '</b>';
+    if (q.t === 'fill') {
+      return (q.answer || []).map(function (a) {
+        return '<b>' + esc(a) + '</b>';
+      }).join('　／　');
+    }
+    if (q.t === 'read') return '<pre>' + esc(normOut(q.answer)) + '</pre>';
+    return '';
+  }
+
+  function explainHtml(q) {
+    return q.explain ? '<div class="small" style="margin-top:6px"><span class="muted">解析：</span>' + inlineHtml(q.explain) + '</div>' : '';
+  }
+
+  /* ------------------------------------------------------------ views */
+  function viewHome() {
+    var pending = readJSON(SKEY);
+    var nAll = ALL.length;
+    var totalScore = ALL.reduce(function (s, q) { return s + W[q.t]; }, 0);
+    var wrongN = Object.keys(db.wrong).length;
+    var last = db.history.length ? db.history[db.history.length - 1] : null;
+
+    var h = '';
+    h += '<div class="hero">';
+    h += '<div class="muted small" style="letter-spacing:.12em">COMPUTER SCIENCE · PYTHON PROGRAMMING</div>';
+    h += '<h1>Python 程序设计 · 刷题</h1>';
+    h += '<div class="sub">' + (CODE_ONLY
+      ? '第 3—9 讲 · 共 ' + nAll + ' 道编程题 · 覆盖 10 个知识点'
+      : '第 3—9 讲 · 共 ' + nAll + ' 题 · 单选 ' + BY_TYPE.single.length
+        + ' / 判断 ' + BY_TYPE.judge.length + ' / 填空 ' + BY_TYPE.fill.length
+        + ' / 程序阅读 ' + BY_TYPE.read.length + ' / 编程 ' + BY_TYPE.code.length)
+      + '</div>';
+    h += '<div class="rule"></div>';
+    h += '</div>';
+
+    h += '<div class="kpis">';
+    h += '<div class="kpi"><b>' + nAll + '</b><span>道题，覆盖五类题型</span></div>';
+    h += '<div class="kpi"><b>' + totalScore + '</b><span>分（按讲义分值计）</span></div>';
+    h += '<div class="kpi"><b>' + wrongN + '</b><span>错题本待复习</span></div>';
+    h += '<div class="kpi"><b>' + (last ? Math.round(last.score) + '<small style="font-size:13px;color:var(--muted)"> / ' + last.total + '</small>' : '—') + '</b><span>上次成绩</span></div>';
+    h += '</div>';
+
+    if (pending && pending.ids && pending.ids.length) {
+      h += '<div class="panel" style="border-color:var(--brand2)">';
+      h += '<h3>上次练习还没做完</h3>';
+      h += '<div class="hint">' + esc(pending.title) + ' · 已做 ' + pending.ids.length + ' 题中的第 '
+        + (pending.idx + 1) + ' 题 · 用时 ' + fmt(pending.elapsed || 0) + '</div>';
+      h += '<div class="rowline"><button class="btn primary" data-act="resume">继续上次</button>'
+        + '<button class="btn" data-act="discard">放弃上次</button></div>';
+      h += '</div>';
+    }
+
+    h += '<div class="grid">';
+    h += '<button class="mode" data-act="mode" data-mode="all"><b>顺序练习</b><span>按讲义章节顺序过一遍，共 ' + nAll + ' 题；做题即时判分与解析。</span><span class="tag">不限制时间 · 正计时</span></button>';
+    if (!CODE_ONLY) h += '<button class="mode" data-act="mode" data-mode="exam"><b>模拟考试</b><span>随机抽 ' + examTotal() + ' 题（单选 20 / 判断 10 / 填空 10 / 阅读 5 / 编程 5），限时 60 分钟。</span><span class="tag">60:00 倒计时 · 交卷后统一评分</span></button>';
+    h += '<button class="mode" data-act="mode" data-mode="random"><b>随机 20 题</b><span>从题库里随机抽 20 题，适合碎片时间快速自查。</span><span class="tag">正计时 · 即时判分</span></button>';
+    h += '<button class="mode" data-act="mode" data-mode="wrong"><b>错题重做</b><span>' + (wrongN ? '复习做错过的 ' + wrongN + ' 道题，按错误次数排序。' : '错题本是空的，做完练习后会自动收集错题。') + '</span><span class="tag">正计时 · 即时判分</span></button>';
+    if (!CODE_ONLY) h += '<button class="mode" data-act="mode" data-mode="code" style="grid-column:1/-1"><b>编程题专项</b><span>只做编程题：共 '
+      + BY_TYPE.code.length + ' 道，满分 ' + (BY_TYPE.code.length * W.code)
+      + ' 分。粘贴代码 → 对照参考答案自评，计分方式与 PDF 一致。</span><span class="tag">正计时 · 自评判分</span></button>';
+    h += '</div>';
+
+    h += '<div class="panel">';
+    h += '<h3>章节练习</h3><div class="hint">选择想练的章节（可多选），只练这些题。</div>';
+    h += '<div class="chips">';
+    (Q.groups || Q.topics || []).forEach(function (t) {
+      var on = S.filterTopics.indexOf(t.name) >= 0;
+      h += '<button class="chip' + (on ? ' on' : '') + '" data-act="topic" data-topic="' + esc(t.name) + '">'
+        + esc(t.name) + '<em>' + t.n + '</em></button>';
+    });
+    h += '</div>';
+    h += '<div class="rowline"><button class="btn primary" data-act="startTopics">开始练习（已选 ' + S.filterTopics.length + ' 个章节）</button>'
+      + '<button class="btn ghost" data-act="clearTopics">清空选择</button></div>';
+    h += '</div>';
+
+    h += '<div class="panel"><h3>用法与判分说明</h3><div class="hint">';
+    h += CODE_ONLY
+      ? '· <b>自评判分</b>：粘贴程序 → 展开\"查看参考答案\" → 按 完全正确/部分正确/不对 自评，分数立即计入总分。<br>'
+      : '· <b>自动判分</b>：单选、判断、填空按标准答案比对（填空忽略大小写与空格，支持多种写法）；程序阅读题把你的输出与标准输出逐行比对。<br>';
+    h += '· <b>编程题</b>：点"查看参考答案"后，对着参考代码和样例输入输出<b>自评</b>（对 / 部分对 / 错），自评分计入总分。<br>';
+    h += '· <b>计时</b>：练习模式正计时、可暂停；考试模式倒计时，时间到自动交卷。<br>';
+    h += '· 进度、错题、成绩都存在本机浏览器里，不上传任何数据；换设备或清缓存会丢失。<br>';
+    h += '· 键盘：<span class="mono small">A—D / 1—4</span> 选项，<span class="mono small">← →</span> 切题，<span class="mono small">Enter</span> 下一题。';
+    h += '</div></div>';
+
+    h += '<div class="panel"><h3>成绩记录</h3><div class="hint">';
+    if (!db.history.length) h += '还没有记录，先做一组练习吧。';
+    else {
+      h += '<table class="stat"><tr><th>时间</th><th>模式</th><th>题量</th><th>得分</th><th>自动题正确率</th><th>用时</th></tr>';
+      db.history.slice(-5).reverse().forEach(function (r) {
+        var d = new Date(r.ts);
+        h += '<tr><td>' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())
+          + '</td><td>' + esc(r.title) + '</td><td class="num">' + r.n + '</td><td class="num">' + Math.round(r.score) + ' / ' + r.total
+          + '</td><td class="num">' + pct(r.autoRight, r.autoN) + '%</td><td class="num">' + fmtLen(r.sec) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function examTotal() {
+    var plan = { single: 20, judge: 10, fill: 10, read: 5, code: 5 };
+    var n = 0;
+    ORDER.forEach(function (t) { n += Math.min(plan[t], (BY_TYPE[t] || []).length); });
+    return n;
+  }
+
+  function viewSession() {
+    var q = S.qs[S.idx];
+    var graded = S.graded[q.id];
+    var isExam = S.mode === 'exam';
+    var h = '';
+
+    h += '<div class="session"><div>';
+    h += '<div class="qhead">';
+    h += '<span class="qno">' + (S.idx + 1) + ' / ' + S.qs.length + '</span>';
+    h += '<span class="badge t-' + q.t + '">' + TN[q.t] + '</span>';
+    h += '<span class="topic">' + esc(q.group ? q.group + ' · ' + q.topic : (q.topic || '')) + '</span>';
+    h += '<span style="flex:1"></span>';
+    h += '<button class="btn ghost" data-act="fav" title="收藏">' + (db.fav[q.id] ? '★ 已收藏' : '☆ 收藏') + '</button>';
+    h += '</div>';
+
+    var blanks = blankCount(q);
+    var resp = S.resp[q.id];
+    h += '<div class="stem">' + stemHtml(q, function (i) {
+      var v = (q.t === 'fill' && Array.isArray(resp)) ? (resp[i] || '') : '';
+      return '<input class="blankinput" data-bi="' + i + '" value="' + esc(v) + '" '
+        + (graded ? 'disabled ' : '') + 'placeholder="填空 ' + (i + 1) + '">';
+    }) + '</div>';
+
+    if (q.t === 'single') {
+      h += '<div class="opts">';
+      (q.options || []).forEach(function (o, i) {
+        var letter = 'ABCD'[i];
+        var cls = 'opt';
+        var picked = String(resp || '') === letter;
+        if (graded && !graded.manual) {
+          if (letter === String(q.answer).toUpperCase()) cls += ' right';
+          else if (picked) cls += ' wrong';
+        } else if (picked) cls += ' sel';
+        h += '<button class="' + cls + '" data-act="opt" data-v="' + letter + '">'
+          + '<span class="key">' + letter + '</span><span>' + inlineHtml(o) + '</span></button>';
+      });
+      h += '</div>';
+    } else if (q.t === 'judge') {
+      h += '<div class="judge">';
+      ['对', '错'].forEach(function (v) {
+        var cls = 'opt';
+        var picked = String(resp || '') === v;
+        if (graded && !graded.manual) {
+          if (v === q.answer) cls += ' right';
+          else if (picked) cls += ' wrong';
+        } else if (picked) cls += ' sel';
+        h += '<button class="' + cls + '" data-act="opt" data-v="' + v + '"><span class="key">'
+          + (v === '对' ? '√' : '×') + '</span><span>' + v + '</span></button>';
+      });
+      h += '</div>';
+    } else if (q.t === 'read') {
+      h += codeHtml(q);
+      h += '<div class="hint" style="margin-top:12px">写出程序打印的<b>全部</b>内容（注意换行与空格）；系统会与标准输出逐行比对。</div>';
+      h += '<textarea class="answer" data-resp="1" placeholder="在这里写输出结果…">' + esc(resp || '') + '</textarea>';
+    } else if (q.t === 'code') {
+      h += '<div class="hint" style="margin-top:12px">在 IDE 里把程序跑通，粘贴到这里；再对照参考答案自评。</div>';
+      h += '<textarea class="answer code" data-resp="1" placeholder="在这里粘贴你的程序…">' + esc(resp || '') + '</textarea>';
+      if (graded) h += refHtml(q);
+      h += selfGradeHtml(q);
+    }
+
+    if (graded && !graded.manual) {
+      var right = graded.right;
+      h += '<div class="feedback ' + (right ? 'ok' : 'bad') + '">';
+      h += '<div class="ft ' + (right ? 'ok' : 'bad') + '">' + (right ? '✓ 回答正确' : '✗ 回答错误') + '</div>';
+      if (q.t === 'fill') h += '<div class="ans">答案：' + answerText(q) + '</div>';
+      if (q.t === 'read') {
+        h += '<div class="ans">你的输出：<pre>' + esc(normOut(resp || '') || '（空）') + '</pre></div>';
+        h += '<div class="ans">标准输出：' + answerText(q) + '</div>';
+      }
+      h += explainHtml(q);
+      h += '</div>';
+    }
+
+    h += '<div class="foot">';
+    h += '<button class="btn" data-act="prev"' + (S.idx === 0 ? ' disabled' : '') + '>← 上一题</button>';
+    if (!isExam) h += '<button class="btn primary" data-act="check">确定 / 判分</button>';
+    h += '<button class="btn" data-act="next"' + (S.idx === S.qs.length - 1 ? ' disabled' : '') + '>下一题 →</button>';
+    h += '<span class="sp"></span>';
+    h += '<span class="footer-tip">' + (isExam ? '考试模式：交卷后统一评分' : '练习模式：即时判分') + '</span>';
+    h += '<button class="btn ' + (isExam ? 'primary' : '') + '" data-act="submit">交卷</button>';
+    h += '</div>';
+    h += '</div>';
+
+    /* navigator */
+    h += '<aside class="card-nav"><h4>题卡</h4><div class="navgrid">';
+    S.qs.forEach(function (qq, i) {
+      var g = S.graded[qq.id];
+      var cls = '';
+      if (i === S.idx) cls += ' cur';
+      if (g) cls += g.right ? ' ok' : (g.manual ? ' done' : ' no');
+      else if (answered(qq)) cls += ' done';
+      h += '<button class="' + cls + '" data-act="jump" data-i="' + i + '">' + (i + 1) + '</button>';
+    });
+    h += '</div><div class="legend">'
+      + '<span><i style="background:color-mix(in srgb,var(--brand) 14%,var(--panel))"></i>已答</span>'
+      + '<span><i style="background:var(--okbg)"></i>对</span>'
+      + '<span><i style="background:var(--badbg)"></i>错</span>'
+      + '</div>';
+    h += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">';
+    h += '<button class="btn ghost" data-act="pause" style="font-size:13px;padding:5px 10px">' + (S.paused ? '继续计时' : '暂停计时') + '</button>';
+    h += '<button class="btn ghost" data-act="submit" style="font-size:13px;padding:5px 10px">交卷</button>';
+    h += '</div></aside>';
+    h += '</div>';
+    return h;
+  }
+
+  function refHtml(q) {
+    var h = '<details class="ref"><summary>查看参考答案</summary>';
+    h += '<div class="small muted" style="margin:2px 0 6px">参考代码</div>';
+    h += '<pre>' + hi(q.answer_code || '') + '</pre>';
+    if (q.sample_in) h += '<div class="small muted">样例输入</div><pre>' + esc(q.sample_in) + '</pre>';
+    if (q.sample_out) h += '<div class="small muted">样例输出</div><pre>' + esc(q.sample_out) + '</pre>';
+    h += explainHtml(q);
+    h += '</details>';
+    return h;
+  }
+
+  function selfGradeHtml(q) {
+    var v = S.self[q.id];
+    var h = '<div class="selfgrade"><span class="small muted" style="align-self:center">自评：</span>';
+    [[1, '完全正确'], [0.5, '部分正确'], [0, '不对']].forEach(function (pair) {
+      var on = (v != null && v === pair[0]) ? ' on' : '';
+      h += '<button class="' + on + '" data-act="self" data-v="' + pair[0] + '">' + pair[1] + '</button>';
+    });
+    h += '<span class="small muted" style="align-self:center">（对照上面的参考代码与样例）</span></div>';
+    return h;
+  }
+
+  function viewResult() {
+    var r = S.result;
+    var h = '';
+    var rate = pct(r.autoRight, r.autoN);
+    var scoreShow = Math.round(r.score);
+    h += '<div class="panel" style="margin-top:20px">';
+    h += '<div class="score"><div class="big">' + scoreShow + '<small> / ' + r.total + '</small></div>';
+    h += '<div class="meta">自动判分题正确率 <b>' + rate + '%</b>（' + r.autoRight + '/' + r.autoN + '）<br>'
+      + '用时 ' + fmtLen(r.seconds) + ' · 共 ' + S.qs.length + ' 题'
+      + (r.manual ? ' · <span class="pill na">' + r.manual + ' 道编程题待自评</span>' : '')
+      + '</div></div>';
+    h += '<div class="bar"><i style="width:' + Math.max(2, rate) + '%"></i></div>';
+    h += '<div class="rowline" style="margin-top:14px">';
+    h += '<button class="btn primary" data-act="retryWrong">重做错题（' + r.wrong.length + '）</button>';
+    h += '<button class="btn" data-act="again">再来一组</button>';
+    h += '<button class="btn ghost" data-act="home">返回首页</button>';
+    h += '</div></div>';
+
+    h += '<div class="panel"><h3>分题型统计</h3><table class="stat"><tr><th>题型</th><th>题量</th><th>答对</th><th>得分</th><th>满分</th><th>正确率</th></tr>';
+    ORDER.forEach(function (t) {
+      var b = r.byType[t];
+      if (!b.n) return;
+      h += '<tr><td>' + TN[t] + '</td><td class="num">' + b.n + '</td><td class="num">' + b.right
+        + '</td><td class="num">' + Math.round(b.score) + '</td><td class="num">' + b.total
+        + '</td><td class="num">' + pct(b.right, b.n) + '%</td></tr>';
+    });
+    h += '</table></div>';
+
+    if (r.manual) {
+      h += '<div class="panel"><h3>编程题自评</h3><div class="hint">对照参考答案给分，评分会立刻反映到总分。</div>';
+      S.qs.forEach(function (q) {
+        if (q.t !== 'code') return;
+        var v = S.self[q.id];
+        h += '<div data-qid="' + esc(q.id) + '" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:12px">';
+        h += '<div class="qhead"><span class="badge t-code">编程</span><span class="topic">' + esc(q.topic || '') + '</span></div>';
+        h += '<div class="stem">' + stemHtml(q) + '</div>';
+        var mine = S.resp[q.id];
+        if (mine) h += '<div class="small muted" style="margin-top:8px">你写的程序：</div><pre>' + hi(String(mine)) + '</pre>';
+        h += refHtml(q);
+        h += selfGradeHtml(q);
+        h += '</div>';
+      });
+      h += '</div>';
+    }
+
+    if (r.wrong.length) {
+      h += '<div class="panel"><h3>错题回顾（' + r.wrong.length + '）</h3><div class="hint">已自动加入错题本，可点"重做错题"专练。</div><div class="wronglist">';
+      r.wrong.slice(0, 40).forEach(function (id) {
+        var q = BY_ID[id];
+        if (!q) return;
+        var stem = String(q.stem).replace(/```[\s\S]*?```/g, '［代码］').replace(/[`*%]/g, '');
+        h += '<details class="ref"><summary>' + TN[q.t] + ' · ' + esc(q.topic || '') + '：' + esc(stem.slice(0, 46)) + '…</summary>';
+        h += '<div class="stem" style="margin-top:8px">' + stemHtml(q) + codeHtml(q) + '</div>';
+        h += '<div class="ans small">标准答案：' + answerText(q) + '</div>';
+        h += explainHtml(q);
+        h += '</details>';
+      });
+      h += '</div></div>';
+    }
+    return h;
+  }
+
+  function viewStats() {
+    var h = '<div class="panel" style="margin-top:20px"><h3>成绩记录</h3>';
+    if (!db.history.length) h += '<div class="hint">还没有记录。</div>';
+    else {
+      h += '<table class="stat"><tr><th>时间</th><th>模式</th><th>题量</th><th>得分</th><th>正确率</th><th>用时</th></tr>';
+      db.history.slice().reverse().forEach(function (r) {
+        var d = new Date(r.ts);
+        h += '<tr><td>' + (d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()))
+          + '</td><td>' + esc(r.title) + '</td><td class="num">' + r.n + '</td><td class="num">' + Math.round(r.score) + ' / ' + r.total
+          + '</td><td class="num">' + pct(r.autoRight, r.autoN) + '%</td><td class="num">' + fmtLen(r.sec) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    h += '</div>';
+
+    var topics = Object.keys(db.topics);
+    h += '<div class="panel"><h3>知识点掌握度</h3>';
+    if (!topics.length) h += '<div class="hint">做几组练习后这里会显示各知识点的正确率。</div>';
+    else {
+      topics.sort(function (a, b) {
+        var ra = pct(db.topics[a].right, db.topics[a].n), rb = pct(db.topics[b].right, db.topics[b].n);
+        return ra - rb;
+      });
+      h += '<table class="stat"><tr><th>知识点</th><th>作答</th><th>答对</th><th>正确率</th></tr>';
+      topics.forEach(function (t) {
+        var e = db.topics[t];
+        var r = pct(e.right, e.n);
+        h += '<tr><td>' + esc(t) + '</td><td class="num">' + e.n + '</td><td class="num">' + e.right
+          + '</td><td class="num"><span class="pill ' + (r >= 80 ? 'ok' : (r >= 60 ? 'na' : 'no')) + '">' + r + '%</span></td></tr>';
+      });
+      h += '</table>';
+    }
+    h += '<div class="rowline"><button class="btn ghost" data-act="home">返回首页</button>'
+      + '<button class="btn danger" data-act="reset">清空本机数据</button></div></div>';
+    return h;
+  }
+
+  /* --------------------------------------------------------- rendering */
+  function render() {
+    if (!doc) return;
+    var app = doc.getElementById('app');
+    if (!app) return;
+    var html;
+    if (S.view === 'session') html = viewSession();
+    else if (S.view === 'result') html = viewResult();
+    else if (S.view === 'stats') html = viewStats();
+    else html = viewHome();
+    app.innerHTML = html;
+    var t = doc.getElementById('timer'), bh = doc.getElementById('btnHome');
+    if (t) t.hidden = (S.view !== 'session');
+    if (bh) bh.hidden = (S.view === 'home');
+    paintTimer();
+  }
+
+  function paintTimer() {
+    if (!doc) return;
+    var el = doc.getElementById('timer');
+    if (!el) return;
+    if (S.view !== 'session') { el.hidden = true; return; }
+    el.hidden = false;
+    var sec = S.limit ? S.remaining : S.elapsed;
+    el.textContent = (S.limit ? '⏳ ' : '⏱ ') + fmt(sec);
+    el.className = 'timer' + ((S.limit && S.remaining <= 300) ? ' low' : '') + (S.paused ? ' paused' : '');
+  }
+
+  /* ------------------------------------------------------------ events */
+  function onClick(e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var q;
+
+    if (act === 'home') { goHome(); return; }
+    if (act === 'mode') {
+      var m = el.getAttribute('data-mode');
+      if (m === 'all') startSession({ mode: 'practice', title: '顺序练习', qs: allQuestions() });
+      else if (m === 'exam') startSession({ mode: 'exam', title: '模拟考试', qs: examQuestions(), limit: 60 * 60 });
+      else if (m === 'random') startSession({ mode: 'practice', title: '随机 20 题', qs: randomQuestions(20) });
+      else if (m === 'code') startSession({ mode: 'practice', title: '编程题专项', qs: BY_TYPE.code.slice() });
+      else if (m === 'wrong') {
+        var wq = wrongQuestions();
+        if (!wq.length) { toast('错题本是空的'); return; }
+        startSession({ mode: 'practice', title: '错题重做', qs: wq });
+      }
+      return;
+    }
+    if (act === 'topic') {
+      var name = el.getAttribute('data-topic');
+      var i = S.filterTopics.indexOf(name);
+      if (i >= 0) S.filterTopics.splice(i, 1); else S.filterTopics.push(name);
+      render(); return;
+    }
+    if (act === 'clearTopics') { S.filterTopics = []; render(); return; }
+    if (act === 'startTopics') {
+      if (!S.filterTopics.length) { toast('先选至少一个知识点'); return; }
+      var qs = topicQuestions(S.filterTopics);
+      if (!qs.length) { toast('这些知识点下没有题'); return; }
+      startSession({ mode: 'practice', title: '章节练习', qs: qs });
+      return;
+    }
+    if (act === 'resume') {
+      var p = readJSON(SKEY);
+      if (!p) { toast('没有可继续的练习'); return; }
+      var ids = p.ids.filter(function (id) { return BY_ID[id]; });
+      S.view = 'session'; S.mode = p.mode || 'practice'; S.title = p.title || '继续练习';
+      S.qs = ids.map(function (id) { return BY_ID[id]; });
+      S.resp = p.resp || {}; S.self = p.self || {}; S.graded = p.graded || {};
+      S.idx = Math.min(p.idx || 0, S.qs.length - 1);
+      S.elapsed = p.elapsed || 0; S.limit = p.limit || 0; S.remaining = p.remaining || 0;
+      S.paused = false; S.submitted = false;
+      startTimer(); render(); scrollTop();
+      return;
+    }
+    if (act === 'discard') { clearSession(); render(); return; }
+    if (act === 'opt') { choose(el.getAttribute('data-v')); return; }
+    if (act === 'check') { check(); return; }
+    if (act === 'self') {
+      var v = parseFloat(el.getAttribute('data-v'));
+      if (S.view === 'result') {
+        var host = el.closest('[data-qid]');
+        if (host) selfGradeResult(host.getAttribute('data-qid'), v);
+        else {
+          /* fallback: find first ungraded code question */
+          for (var k = 0; k < S.qs.length; k++) {
+            if (S.qs[k].t === 'code' && S.self[S.qs[k].id] == null) { selfGradeResult(S.qs[k].id, v); break; }
+          }
+        }
+      } else selfGrade(v);
+      return;
+    }
+    if (act === 'next') { next(); return; }
+    if (act === 'prev') { prev(); return; }
+    if (act === 'jump') { jump(parseInt(el.getAttribute('data-i'), 10) || 0); return; }
+    if (act === 'fav') { toggleFav(); return; }
+    if (act === 'pause') { S.paused = !S.paused; saveSession(); paintTimer(); render(); return; }
+    if (act === 'submit') {
+      var unansweredN = S.qs.filter(function (q) { return !answered(q); }).length;
+      if (!global.confirm || global.confirm('确定交卷？' + (unansweredN ? '还有 ' + unansweredN + ' 题未作答。' : ''))) submit(false);
+      return;
+    }
+    if (act === 'retryWrong') {
+      var ids2 = S.result ? S.result.wrong : [];
+      if (!ids2.length) { toast('本次没有错题'); return; }
+      startSession({ mode: 'practice', title: '错题重做', qs: ids2.map(function (id) { return BY_ID[id]; }).filter(Boolean) });
+      return;
+    }
+    if (act === 'again') { goHome(); return; }
+    if (act === 'reset') {
+      if (global.confirm && global.confirm('清空本机保存的错题、成绩与进度？')) {
+        db = blankDB(); saveDB(); clearSession();
+        global.PYQUIZ.db = db; render(); toast('已清空');
+      }
+      return;
+    }
+    if (act === 'stats') { S.view = 'stats'; render(); scrollTop(); return; }
+    if (act === 'home') { goHome(); return; }
+  }
+
+  function onInput(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var q = S.qs[S.idx];
+    if (!q) return;
+    var bi = t.getAttribute('data-bi');
+    if (bi != null) {
+      var arr = Array.isArray(S.resp[q.id]) ? S.resp[q.id].slice() : [];
+      arr[parseInt(bi, 10)] = t.value;
+      S.resp[q.id] = arr;
+      saveSession();
+      return;
+    }
+    if (t.getAttribute('data-resp')) {
+      S.resp[q.id] = t.value;
+      saveSession();
+    }
+  }
+
+  function onKey(e) {
+    if (S.view !== 'session') return;
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea';
+    var q = S.qs[S.idx];
+    if (!q) return;
+    if (typing) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (S.mode !== 'exam') check(); }
+      return;
+    }
+    var k = e.key;
+    if (/^[1-4]$/.test(k)) {
+      var i = parseInt(k, 10) - 1;
+      if (q.t === 'single' && q.options && q.options[i] != null) choose('ABCD'[i]);
+      return;
+    }
+    if (/^[a-dA-D]$/.test(k)) {
+      if (q.t === 'single') { var idx = 'ABCD'.indexOf(k.toUpperCase()); if (q.options && q.options[idx] != null) choose('ABCD'[idx]); }
+      return;
+    }
+    if (k === 'Enter') {
+      if (S.mode !== 'exam' && !S.graded[q.id]) check();
+      else next();
+      e.preventDefault(); return;
+    }
+    if (k === 'ArrowRight') { next(); return; }
+    if (k === 'ArrowLeft') { prev(); return; }
+    if (k === 'j' || k === 'J') { toggleFav(); return; }
+  }
+
+  function mount() {
+    if (!doc) return;
+    var app = doc.getElementById('app');
+    if (app) app.addEventListener('click', onClick);
+    if (doc.addEventListener) {
+      doc.addEventListener('input', onInput);
+      doc.addEventListener('keydown', onKey);
+    }
+    render();
+  }
+
+  /* ------------------------------------------------------------ export */
+  global.PYQUIZ = {
+    S: S, Q: Q, db: db,
+    core: {
+      esc: esc, normFill: normFill, normOut: normOut, fillRight: fillRight,
+      gradeOf: gradeOf, answered: answered, blankCount: blankCount,
+      examQuestions: examQuestions, randomQuestions: randomQuestions,
+      topicQuestions: topicQuestions, allQuestions: allQuestions,
+      wrongQuestions: wrongQuestions, examTotal: examTotal,
+      buildResult: buildResult, fmt: fmt, pct: pct, W: W
+    },
+    start: startSession, submit: submit, check: check, choose: choose, next: next,
+    prev: prev, jump: jump, tick: tick, selfGrade: selfGrade,
+    selfGradeResult: selfGradeResult,
+    render: render, mount: mount, goHome: goHome, toast: toast,
+    views: { home: viewHome, session: viewSession, result: viewResult, stats: viewStats },
+    setView: function (v) { S.view = v; render(); }
+  };
+
+  if (doc && doc.getElementById && doc.getElementById('app')) {
+    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</body>
+</html>
